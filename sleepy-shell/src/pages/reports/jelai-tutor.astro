@@ -129,7 +129,7 @@ const steps = [
         A tutor that knows what the student should learn.
       </h1>
       <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        Many AI “tutors” are one instruction on top of a chatbot: <em>do not give the answer, ask a question</em>. They know how to talk, but they do not know the course, the skills, or the student. <strong>JELAI</strong> starts from the pedagogy: learning objectives, a learner model, help-seeking research, and rules that teachers write.
+        Many AI “tutors” are one instruction on top of a chatbot: <em>do not give the answer, ask a question</em>. They know how to talk, but they do not know the course, the skills, or the student. <strong>JELAI</strong> starts from the pedagogy: learning objectives, a learner model, help-seeking research, and rules that teachers write. The goal is not to hold back answers. The goal is to move each student from assisted work to independent work, and to keep them motivated on the way.
       </p>
 
       <div class="mt-12">
@@ -158,12 +158,41 @@ const steps = [
       </div>
     </section>
 
+    <!-- 00 PILOTS -->
+    <section class="max-w-6xl mx-auto px-6 pb-20" aria-labelledby="pilot-title">
+      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">00 // Where it started</p>
+      <h2 id="pilot-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">We tried the Socratic prompt first.</h2>
+      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
+        The first two JELAI pilots used one Socratic tutor prompt on top of an open model. They showed what a prompt alone cannot do.
+      </p>
+      <div class="mt-8 grid md:grid-cols-3 gap-5">
+        <div class="jt-pilot">
+          <span>Pilot 1 · 18 high school students · 12 weeks</span>
+          <p>Students asked “fix this” and “what should I do?”. They did not know enough to ask a clear question, so the answers were generic. The pattern changed only when the teacher intervened.</p>
+          <code>Llama 3.1 70B, Socratic prompt</code>
+        </div>
+        <div class="jt-pilot">
+          <span>Pilot 2 · 7 graduate students · data science</span>
+          <p>The tutor also got the code, the errors, and the objectives. But sometimes the question was lost among error logs and chat history. The tutor went in circles, and students gave up early.</p>
+          <code>Gemma 2 27B, Socratic prompt + context</code>
+        </div>
+        <div class="jt-pilot jt-pilot-next">
+          <span>What changed</span>
+          <ol>
+            <li><strong>Two agents.</strong> An expert agent prepares the facts. A tutor agent writes the answer. Each step gets only the information it needs.</li>
+            <li><strong>Tasks with a design.</strong> The 4C/ID model keeps each task at a level that the student can do.</li>
+            <li><strong>Rules for moments.</strong> The system detects a moment and responds in real time.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
     <!-- 01 COURSE -->
     <section class="max-w-6xl mx-auto px-6 py-20 jt-band" aria-labelledby="course-title">
       <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">01 // The course comes first</p>
       <h2 id="course-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Objectives, skills, next steps.</h2>
       <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        A teacher describes each assignment with three short files. JELAI turns them into the frame of every answer. This is the demo task, a data analysis task from the 4C/ID task set of the research.
+        The tasks follow the 4C/ID model of instructional design: whole tasks with less support each time, code skeletons for routine syntax, and short concept explanations. This keeps the help on sub-problems, not on the full task. A teacher describes each assignment with three short files, and JELAI turns them into the frame of every answer. This is Task 1 of the four shark data tasks in the JELAI studies.
       </p>
       <div class="mt-10 grid lg:grid-cols-3 gap-6">
         <div class="jt-col">
@@ -263,7 +292,10 @@ const steps = [
         <cite><a href="/reports/thesis/">From the propositions of the dissertation ↗</a></cite>
       </blockquote>
       <p class="mt-6 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        Educational research separates <strong class="jt-c-instrumental">instrumental</strong> help-seeking, which asks for understanding, from <strong class="jt-c-executive">executive</strong> help-seeking, which asks for the result. JELAI classifies every message, counts the streak, and applies the first teacher rule that fits. Try it: build a sequence of questions.
+        Educational research separates <strong class="jt-c-instrumental">instrumental</strong> help-seeking, which asks for understanding, from <strong class="jt-c-executive">executive</strong> help-seeking, which asks for the result. JELAI classifies every message, counts the streak, and applies the first teacher rule that fits.
+      </p>
+      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
+        But to ask for the answer is not always a failure. In a study with 40 learners, novices who let the tutor write the code got scores similar to those of experienced coders. When the tasks became more difficult, however, they did not change their strategy. So the rules do not punish an executive request. They move the student, one step at a time, toward a better question. Try it: build a sequence of questions.
       </p>
 
       <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
@@ -288,7 +320,24 @@ const steps = [
         </div>
       </div>
 
-      <div class="mt-14">
+      <div class="mt-16 grid lg:grid-cols-[1fr,1.15fr] gap-10 items-center">
+        <div>
+          <h3 class="text-2xl md:text-3xl font-analog-serif font-bold jt-strong">The rule with evidence: praise the shift.</h3>
+          <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
+            In the study, the tutor had one adaptive rule: <strong>Positive reinforcement</strong>. When a student changed from an executive to an instrumental question, the tutor said so: <em>“That’s a great way to formulate a question to understand the content.”</em>
+          </p>
+          <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
+            The praise did not change the scores or the type of questions. It changed who came back. Two weeks later, 83 % of the students with praise returned for the second session. Of the students who made the same shift without praise, 43 % returned.
+          </p>
+          <p class="mt-3 text-sm jt-muted">For novices who delegated the code, the difference was larger: 17 % returned without praise, and 83 % with praise, the same rate as the experienced coders.</p>
+        </div>
+        <figure>
+          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. With praise: 10 of 12 students. Same shift without praise: 6 of 14 students."></svg>
+          <figcaption class="mt-2 text-xs font-analog-mono jt-muted">Students who made an executive-to-instrumental shift (N = 26). Source: Valle Torre et al., 2026, International Journal of Human-Computer Studies.</figcaption>
+        </figure>
+      </div>
+
+      <div class="mt-16">
         <h3 class="text-2xl md:text-3xl font-analog-serif font-bold jt-strong">And when the student does not ask?</h3>
         <p class="mt-3 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
           Many students who need help do not ask for it. JELAI compares the notebook, the chat, and the report, and can send one of five nudges. It waits at least 120 seconds after an answer, and stops after two nudges without a reply.
@@ -312,7 +361,10 @@ const steps = [
       <div class="grid md:grid-cols-[1fr,1.1fr] gap-12 items-center">
         <div>
           <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">04 // The safety net</p>
-          <h2 id="guard-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">The guardrail is the last layer, not the method.</h2>
+          <h2 id="guard-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">A safety net, not a wall.</h2>
+          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
+            A tutor that refuses all help does not teach either. For novices, it can be the reason to give up. So JELAI always gives the student something to work with: the next step, a small example, or a better question. Only the full solution stays back.
+          </p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
             The teaching happens in the layers above. A language model can still slip, so a guardrail checks every answer to an executive request and every report: no code block, and inline code of 20 characters or less. If an answer breaks the rule, the tutor rewrites it.
           </p>
@@ -390,7 +442,7 @@ const steps = [
       <div class="mt-8 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         <a class="jt-paper" href="/reports/thesis/"><span>Dissertation · 2026</span><strong>Sequences in Data to Represent Learning Processes</strong><em>Why the process matters more than the product.</em></a>
         <a class="jt-paper" href="/assets/publications/ACM-SAC26-LLM.pdf" target="_blank" rel="noopener noreferrer"><span>SAC ’26</span><strong>LLM Chatbots in High School Programming: Exploring Behaviors and Interventions</strong><em>How students ask an LLM for help, and what changes it.</em></a>
-        <a class="jt-paper" href="/assets/publications/Collapse-2026.pdf" target="_blank" rel="noopener noreferrer"><span>Preprint · 2026</span><strong>Process Collapse or Compensatory Strategy? Profiling and Scaffolding Help-Seeking with an AI Tutor</strong><em>Help-seeking profiles and scaffolds.</em></a>
+        <a class="jt-paper" href="https://www.sciencedirect.com/science/article/pii/S1071581926002557" target="_blank" rel="noopener noreferrer"><span>IJHCS · 2026</span><strong>Process Collapse or Compensatory Strategy? Profiling and Scaffolding Help-Seeking with an AI Tutor</strong><em>Delegation helps novices perform. Praise for a better question keeps them coming back.</em></a>
         <a class="jt-paper" href="/assets/publications/Expert-preprint-2026.pdf" target="_blank" rel="noopener noreferrer"><span>Preprint · 2026</span><strong>What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks</strong><em>What good practice looks like in a notebook.</em></a>
       </div>
     </section>
@@ -416,10 +468,11 @@ const steps = [
 # and :8004/teacher-view for the teacher pages.</span></code></pre>
         </div>
       </div>
-      <div class="mt-14 grid md:grid-cols-3 gap-5">
+      <div class="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Honest limit</span><p>A free LLM tier is enough for a demo, not for a full class.</p></div>
         <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Honest limit</span><p>Each student gets a notebook container, so the server size sets the class size: about 5 to 6 students on 8 GB of RAM.</p></div>
         <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Open gap</span><p>Feedback on the report can still suggest a solution line. A check against the teacher’s answer sheet would close this gap.</p></div>
+        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Next step</span><p>The research suggests to fade the help as the skills grow. The learner model has the skill data, but the help-seeking rules do not use it yet.</p></div>
       </div>
     </section>
 
@@ -428,7 +481,7 @@ const steps = [
       <div class="jt-end">
         <h2 class="text-3xl md:text-4xl font-analog-serif font-bold">Not a better prompt. A better teacher behind the model.</h2>
         <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed opacity-90">
-          JELAI puts the course, the learner, and the teacher between the student and the language model. The model writes the words; the pedagogy decides what they should do.
+          JELAI puts the course, the learner, and the teacher between the student and the language model. The model writes the words; the pedagogy decides what they should do: move the student from assisted work to independent work, without losing them on the way.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer" class="jt-btn">JELAI on GitHub ↗</a>
@@ -622,6 +675,14 @@ const steps = [
   .jt-out { color: #bef264; opacity: 0; transition: opacity 0.6s; }
   .jt-out.is-on { opacity: 1; }
 
+  .jt-pilot { background: var(--jt-card); border: 1px solid var(--line); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .jt-pilot > span { font-family: "Courier New", monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  .jt-pilot p, .jt-pilot li { font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
+  .jt-pilot code { margin-top: auto; font-family: "Courier New", monospace; font-size: 0.78rem; color: var(--ink-muted); border-top: 1px dashed var(--line); padding-top: 0.5rem; }
+  .jt-pilot-next { border: 2px solid var(--ink-strong); box-shadow: 6px 6px 0 var(--accent); }
+  .jt-pilot ol { display: grid; gap: 0.5rem; counter-reset: p; }
+  .jt-pilot strong { color: var(--ink-strong); }
+  #jt-persist { width: 100%; height: auto; display: block; }
   .jt-limit { border-top: 3px solid var(--ink-strong); padding-top: 0.8rem; }
   .jt-limit p { margin-top: 0.4rem; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
 
@@ -1002,6 +1063,50 @@ const steps = [
     fills.transition().delay((d) => dur(d.k * 55)).duration(dur(350)).ease(d3.easeBackOut).attr('opacity', 0.9).attr('transform', 'translate(0,0) scale(1)');
     checks.transition().delay((d) => dur(d.k * 55 + 200)).duration(dur(200)).attr('opacity', 1);
   });
+
+  // ---------- 03 PERSISTENCE ----------
+  // Return rate for the second session, for students who made an executive-to-instrumental shift.
+  const perEl = document.getElementById('jt-persist');
+  if (perEl) {
+    const narrow = perEl.clientWidth < 500;
+    const PW = narrow ? 330 : 620, perRow = narrow ? 7 : 14, step = 40, pr = 14;
+    const groups = [
+      { label: 'Shift, with praise', n: 12, k: 10, color: 'var(--jt-instrumental)' },
+      { label: 'Same shift, no praise', n: 14, k: 6, color: 'var(--jt-other)' }
+    ];
+    const per = d3.select<SVGSVGElement, unknown>('#jt-persist');
+    let y = 22;
+    const allDots: { x: number; y: number; on: boolean; color: string; j: number }[] = [];
+    const pctTexts: { el: d3.Selection<SVGTextElement, unknown, HTMLElement, any>; v: number }[] = [];
+    groups.forEach((g) => {
+      per.append('text').attr('x', 2).attr('y', y).attr('fill', 'var(--ink-strong)')
+        .style('font-family', 'Courier New, monospace').style('font-size', '14px').style('font-weight', 700).text(g.label);
+      const t = per.append('text').attr('x', PW - 2).attr('y', y).attr('text-anchor', 'end').attr('fill', g.color)
+        .style('font-size', '22px').style('font-weight', 800).text('0 %');
+      pctTexts.push({ el: t, v: Math.round((g.k / g.n) * 1000) / 10 });
+      const rows = Math.ceil(g.n / perRow);
+      d3.range(g.n).forEach((j) => {
+        allDots.push({ x: pr + 2 + (j % perRow) * step, y: y + 30 + Math.floor(j / perRow) * step, on: j < g.k, color: g.color, j });
+      });
+      y += 30 + rows * step + 18;
+    });
+    per.append('text').attr('x', 2).attr('y', y).attr('fill', 'var(--ink-muted)')
+      .style('font-family', 'Courier New, monospace').style('font-size', '12px').text('● returned for session 2   ○ did not return');
+    per.attr('viewBox', `0 0 ${PW} ${y + 8}`);
+    const dots = per.selectAll('circle.p').data(allDots).join('circle').attr('class', 'p')
+      .attr('cx', (d) => d.x).attr('cy', (d) => d.y).attr('r', pr)
+      .attr('fill', 'transparent').attr('stroke', (d) => d.color).attr('stroke-width', 2).attr('opacity', 0.35);
+    onVisible(perEl, () => {
+      dots.transition().delay((d) => dur(d.j * 70)).duration(dur(300))
+        .attr('opacity', 1).attr('fill', (d) => (d.on ? d.color : 'transparent'));
+      pctTexts.forEach(({ el, v }) => {
+        el.transition().duration(dur(1100)).tween('text', () => {
+          const i = d3.interpolateNumber(0, v);
+          return (t: number) => { el.text(`${i(t).toFixed(1)} %`); };
+        });
+      });
+    });
+  }
 
   // ---------- 05 CLASS ----------
   type Stu = { name: string; status: string; runs: number; errors: number; instrumental: number; executive: number; other: number; words: number; flags: string[]; demo?: boolean };
