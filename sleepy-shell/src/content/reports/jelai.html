@@ -176,11 +176,59 @@
             </div>
         </section>
 
+        <section id="whats-new" class="py-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800">What's New: From Tutor to Learning Ecosystem</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
+                    Since the AIED 2025 paper, JELAI has grown from a context-aware chatbot into a system that supports students, teachers, and researchers. The new architecture adds a learner model, proactive tutoring, collaborative writing, and teacher-facing analytics.
+                </p>
+            </div>
+            <figure class="max-w-6xl mx-auto bg-white p-4 rounded-lg shadow-xl">
+                <img src="/assets/img/jelai2-architecture.png" alt="JELAI architecture: the student environment (Jupyter notebooks, Etherpad notes, and tutor chat) sends code, errors, edits, and questions to the middleware. In the middleware, the Tutor Agent (Juno) updates a learner model with knowledge, metacognitive, and affective states and uses a pedagogical classifier. An LLM provider generates responses, and a teacher analytics dashboard with an instructor chat queries aggregated learning analytics through MCP." class="w-full h-auto" loading="lazy">
+                <figcaption class="mt-3 text-sm text-gray-500 text-center">The extended JELAI architecture.</figcaption>
+            </figure>
+            <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <span class="inline-block text-xs font-semibold uppercase tracking-wide text-purple-700 bg-purple-50 px-2 py-1 rounded">Students</span>
+                    <h3 class="mt-3 text-xl font-bold text-gray-800">A holistic learner model</h3>
+                    <p class="mt-2 text-gray-600">JELAI now combines code telemetry, chat history, and collaborative writing into one learner model. It estimates the <strong>knowledge</strong> state from the concepts that students use in executed code, the <strong>metacognitive</strong> state (for example, trial and error versus reflective work), and the <strong>affective</strong> state (for example, frustration after consecutive errors).</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <span class="inline-block text-xs font-semibold uppercase tracking-wide text-blue-700 bg-blue-50 px-2 py-1 rounded">Students</span>
+                    <h3 class="mt-3 text-xl font-bold text-gray-800">A proactive multi-agent tutor</h3>
+                    <p class="mt-2 text-gray-600">The Tutor Agent (Juno) works with an Expert Agent and a pedagogical classifier that labels each question, for example instrumental or executive help-seeking. Juno can also start the conversation when the learner model shows that a student needs help. Configurable cooldowns limit how often it intervenes, and a message gateway stops internal reasoning from reaching students.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <span class="inline-block text-xs font-semibold uppercase tracking-wide text-green-700 bg-green-50 px-2 py-1 rounded">Students</span>
+                    <h3 class="mt-3 text-xl font-bold text-gray-800">Collaborative notes with Etherpad</h3>
+                    <p class="mt-2 text-gray-600">Etherpad runs next to JupyterLab, so students can write and reflect together in real time. JELAI logs the pad changes and uses the writing activity as a signal for reflection. It can also compare notes with code to find gaps between what students write and what they do.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <span class="inline-block text-xs font-semibold uppercase tracking-wide text-red-700 bg-red-50 px-2 py-1 rounded">Teachers</span>
+                    <h3 class="mt-3 text-xl font-bold text-gray-800">Teacher dashboard and learning story</h3>
+                    <p class="mt-2 text-gray-600">A dashboard shows each student’s learner state and a <strong>learning story</strong>: one activity timeline that combines code runs, errors, chat messages, and note edits. It also highlights insights, gaps between tools, and suggestions for where a teacher can step in.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <span class="inline-block text-xs font-semibold uppercase tracking-wide text-yellow-700 bg-yellow-50 px-2 py-1 rounded">Teachers</span>
+                    <h3 class="mt-3 text-xl font-bold text-gray-800">Teacher chat for class analytics</h3>
+                    <p class="mt-2 text-gray-600">Teachers can ask questions about their class in natural language. The chat interface (LibreChat) uses the Model Context Protocol (MCP) to query interaction data in ClickHouse, with tools for student summaries, event search, and semantic search over code and chat messages. Langfuse traces the LLM calls.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <span class="inline-block text-xs font-semibold uppercase tracking-wide text-gray-700 bg-gray-50 px-2 py-1 rounded">Researchers</span>
+                    <h3 class="mt-3 text-xl font-bold text-gray-800">Configurable and multi-modal data</h3>
+                    <p class="mt-2 text-gray-600">Course designers set the tutor persona, the proactivity rules, the models, and the code concepts to track in one configuration file. For researchers, JELAI collects synchronized, multi-modal data from notebooks, chats, and notes.</p>
+                </div>
+            </div>
+            <p class="mt-10 text-center text-gray-600 max-w-3xl mx-auto">
+                These features are in the experimental <a href="https://github.com/mvallet91/JELAI/tree/etherpad-integration" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">etherpad-integration</a> branch on GitHub. For studies that use JELAI, see the <a href="/publications" class="text-blue-600 hover:underline">publications</a>.
+            </p>
+        </section>
+
         <section id="conclusion" class="py-16 bg-gray-800 text-white rounded-2xl">
             <div class="text-center max-w-4xl mx-auto px-6">
                  <h2 class="text-3xl md:text-4xl font-bold">Discussion and Future Work</h2>
                  <p class="mt-4 text-lg text-gray-300">
-                    JELAI provides a novel, open-source framework for integrating Learning Analytics with AI tutoring in Jupyter Notebooks, enabling context-aware support and valuable research opportunities. While current limitations include the computational cost of local LLMs and configuration complexity, future work will focus on enhancing AI proactivity, simplifying setup with templates, and improving interoperability with standards like xAPI. The primary contribution of JELAI is its flexible technical foundation, designed to empower educators and researchers to build and study the next generation of pedagogically-informed AI learning tools.
+                    JELAI provides a novel, open-source framework for integrating Learning Analytics with AI tutoring in Jupyter Notebooks, enabling context-aware support and valuable research opportunities. Current limitations include the computational cost of local LLMs and configuration complexity. Since the paper, JELAI has added AI proactivity, a learner model, and teacher-facing analytics. Next steps include simpler setup with templates and better interoperability with standards like xAPI. The primary contribution of JELAI is its flexible technical foundation, designed to empower educators and researchers to build and study the next generation of pedagogically-informed AI learning tools.
                  </p>
                  <div class="mt-6">
                     <a href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer" class="bg-white text-gray-800 font-bold py-3 px-6 rounded-lg hover:bg-gray-200 transition-colors">
