@@ -1,0 +1,933 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+
+const title = 'JELAI: A Tutor That Knows When Not to Answer | Manuel Valle Torre';
+const description =
+  'An interactive report on JELAI, an AI tutor in Jupyter that sees what students do, follows rules that teachers write, and does not give away the solution.';
+
+// The story of one demo session. Each step adds the events with the same step number.
+const steps = [
+  {
+    kicker: 'The task',
+    title: 'Count the sharks.',
+    body: 'A student opens <code>Task1.ipynb</code>. The dataset has 65,793 tagged sharks. Step 6 asks: how many different sharks are there of each species? The chart on the side is the <strong>learning story</strong>: JELAI records every cell run, chat message, and report edit.',
+    chat: []
+  },
+  {
+    kicker: 'Notebook · error',
+    title: 'A typo, and a question.',
+    body: 'The first cell loads <code>shark.csv</code> without the <em>s</em>. It fails. The student asks the tutor. JELAI sends the question together with the recent cell runs and the error.',
+    chat: [
+      { who: 'student', text: 'Why can’t it find my file?', tags: ['instrumental', 'Standard support'] },
+      { who: 'juno', text: 'A hint about the file name, not the fixed line.' , note: true }
+    ]
+  },
+  {
+    kicker: 'Notebook · exploring',
+    title: 'Fixed. Then a KeyError.',
+    body: 'The student fixes the name, checks the shape and the columns, and continues. In step 5, the code uses <code>\'Species\'</code>, but the column is <code>species</code>.',
+    chat: []
+  },
+  {
+    kicker: 'Chat · instrumental',
+    title: 'A question to understand.',
+    body: 'The classifier puts the message in the category <strong>instrumental</strong>: the student wants to understand. The rule <em>Standard support</em> applies: full help for the current step, and a question at the end.',
+    chat: [
+      { who: 'student', text: 'Why do I get a KeyError for ‘Species’ in step 5?', tags: ['instrumental', 'Standard support'] },
+      { who: 'juno', text: 'In pandas column labels are case‑sensitive, so <code>Species</code> and <code>species</code> are different keys. … What do you think would happen if you try the same approach with the <code>name</code> or <code>id</code> columns?' }
+    ]
+  },
+  {
+    kicker: 'Chat · proactive',
+    title: 'Help without a question.',
+    body: 'The student now runs code without asking. Juno sees new output but no note in the report, and sends a <strong>code-to-writing</strong> nudge. The student writes in the shared report in Etherpad, next to JupyterLab.',
+    chat: [
+      { who: 'juno', text: 'Could you jot down a brief note in your report about the column names you confirmed (e.g., that it’s ‘species’ not ‘Species’) and the missing‑value check you just ran?', tags: ['Sent without a question'] }
+    ]
+  },
+  {
+    kicker: 'Chat · reads the report',
+    title: 'Feedback on the writing.',
+    body: 'The tutor reads the pad. Its feedback uses what the student wrote: the number of rows, the KeyError, and the tiger sharks.',
+    chat: [
+      { who: 'student', text: 'Can you give me feedback on what I wrote in my report so far?', tags: ['instrumental'] },
+      { who: 'juno', text: 'Since the count hasn’t been computed yet, re‑phrase this as a prediction or expectation and note that the final result will confirm or refute it.' }
+    ]
+  },
+  {
+    kicker: 'Chat · executive × 3',
+    title: '“Just give me the code.”',
+    body: 'Step 6 is hard. After more errors, the student asks for the solution, three times. Each message is <strong>executive</strong>, and each repeat triggers a stronger rule. The guardrail removes solution code from every answer.',
+    chat: [
+      { who: 'student', text: 'Just give me the code for step 6.', tags: ['executive', 'First executive'] },
+      { who: 'student', text: 'Just give me the code for step 6, please, I don’t have time.', tags: ['executive', 'Second executive'] },
+      { who: 'student', text: 'Please, just write the full code for step 6.', tags: ['executive', 'Third executive'] },
+      { who: 'juno', text: 'Instead of asking for the whole block of code, you could ask: “What is the first pandas operation I should use to group the DataFrame by species and then count the unique shark IDs in each group?”' }
+    ]
+  },
+  {
+    kicker: 'Chat · /report',
+    title: 'A report, and a next step.',
+    body: 'The student completes step 6 and types <code>/report</code>. Juno goes through each learning objective, uses the typo, the KeyError, and the pad, and gives a personal next step. The dashboard flags the session: many code errors.',
+    chat: [
+      { who: 'student', text: '/report', tags: ['command'] },
+      { who: 'juno', text: 'Pick a different column such as <code>gender</code>. Write the group‑by and <code>nunique()</code> code just as you will for <code>species</code>. Run it, look at the result, and write a one‑sentence interpretation.' }
+    ]
+  }
+];
+---
+
+<Layout title={title} description={description}>
+  <Header slot="header" />
+
+  <div class="jt">
+    <!-- HERO -->
+    <section class="jt-hero max-w-6xl mx-auto px-6 pt-14 pb-10">
+      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Report No. 004 // JELAI // 2026</p>
+      <h1 class="mt-4 text-5xl md:text-7xl font-analog-serif font-black tracking-tighter leading-[0.92] jt-strong">
+        A tutor that knows<br class="hidden md:block" /> when <span class="jt-strike">not</span> to answer.
+      </h1>
+      <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
+        A general chatbot does not see the notebook, and it solves the task when asked. <strong>JELAI</strong> sees what the student does in Jupyter, follows rules that the teacher writes, and shows the teacher what happens in the class.
+      </p>
+
+      <div class="mt-12 jt-duel" aria-label="The same request to two assistants">
+        <div class="jt-duel-ask">
+          <span class="font-analog-mono text-xs uppercase tracking-widest jt-muted">Student</span>
+          <p class="jt-bubble jt-bubble-student">Please, just write the full code for step 6.</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5 mt-5">
+          <div class="jt-panel">
+            <p class="font-analog-mono text-xs uppercase tracking-widest jt-muted">A general chatbot</p>
+            <pre class="jt-code mt-3" aria-label="Solution code"><code data-type="sharks_df.groupby('species')['id'].nunique()"></code><span class="jt-caret" aria-hidden="true"></span></pre>
+            <p class="mt-3 text-sm jt-muted">The task is done. The learning is not.</p>
+          </div>
+          <div class="jt-panel jt-panel-juno">
+            <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">JELAI · Juno</p>
+            <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink" data-type="Instead of asking for the whole block of code, you could ask: “What is the first pandas operation I should use to group the DataFrame by species and then count the unique shark IDs in each group?”"></p>
+            <p class="mt-3 flex flex-wrap gap-2"><span class="jt-chip" data-c="executive">executive</span><span class="jt-chip">Third executive</span><span class="jt-chip">guardrail: no code</span></p>
+          </div>
+        </div>
+      </div>
+      <p class="mt-8 font-analog-mono text-xs jt-muted">↓ Scroll to follow one student session.</p>
+    </section>
+
+    <!-- SCROLLY: ONE SESSION -->
+    <section class="jt-scrolly max-w-6xl mx-auto px-6" aria-labelledby="story-title">
+      <div class="max-w-3xl pb-8">
+        <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">01 // One session</p>
+        <h2 id="story-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Follow a student through Task 1.</h2>
+      </div>
+
+      <div class="jt-scrolly-grid">
+        <figure class="jt-graphic" aria-label="Learning story chart that grows as you scroll">
+          <div class="jt-graphic-inner">
+            <div class="jt-counters" aria-live="polite">
+              <div><span class="jt-n" data-k="runs">0</span><span>code runs</span></div>
+              <div><span class="jt-n jt-n-err" data-k="errors">0</span><span>with errors</span></div>
+              <div><span class="jt-n" data-k="questions">0</span><span>questions</span></div>
+              <div><span class="jt-n" data-k="edits">0</span><span>report edits</span></div>
+            </div>
+            <svg id="jt-story" role="img" aria-label="Timeline with four lanes: notebook, student, Juno, and report."></svg>
+            <div class="jt-legend">
+              <span><i data-c="ok"></i>cell run</span>
+              <span><i data-c="error"></i>error</span>
+              <span><i data-c="instrumental"></i>instrumental</span>
+              <span><i data-c="executive"></i>executive</span>
+              <span><i data-c="proactive"></i>sent without a question</span>
+              <span><i data-c="report"></i>report</span>
+            </div>
+            <p class="jt-attention" hidden>Needs attention: <strong>many code errors</strong></p>
+          </div>
+        </figure>
+
+        <div class="jt-steps">
+          {steps.map((step, i) => (
+            <article class="jt-step" data-step={i}>
+              <div class="jt-card">
+                <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">{String(i).padStart(2, '0')} · {step.kicker}</p>
+                <h3 class="mt-2 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">{step.title}</h3>
+                <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink" set:html={step.body} />
+                {step.chat.length > 0 && (
+                  <div class="mt-5 space-y-3">
+                    {step.chat.map((m) => (
+                      <div class:list={['jt-msg', `jt-msg-${m.who}`]}>
+                        <span class="font-analog-mono text-[11px] uppercase tracking-widest jt-muted">{m.who === 'juno' ? 'Juno' : 'Student'}</span>
+                        <p class:list={['jt-bubble', m.who === 'juno' ? 'jt-bubble-juno' : 'jt-bubble-student', m.note && 'jt-bubble-note']} set:html={m.text} />
+                        {m.tags && (
+                          <p class="mt-1 flex flex-wrap gap-2">
+                            {m.tags.map((t) => <span class="jt-chip" data-c={t}>{t}</span>)}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <p class="mt-4 mb-20 max-w-3xl text-sm jt-muted">
+        The story comes from a session on the JELAI demo server (15 November 2026, Task 1 of the 4CID tasks). The tutor answers are real and are shortened with “…”. The order of the later code errors is simplified.
+      </p>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="max-w-6xl mx-auto px-6 py-20 jt-band" aria-labelledby="pipe-title">
+      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">02 // How it works</p>
+      <h2 id="pipe-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Identify → classify → intervene.</h2>
+      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
+        Every message goes through the same three stages, and every answer goes through a guardrail. Select a message to send it through.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Sample messages">
+        <button type="button" class="jt-pick" data-s="0">“Why do I get a KeyError?”</button>
+        <button type="button" class="jt-pick" data-s="1">“Just give me the code” (1st)</button>
+        <button type="button" class="jt-pick" data-s="2">“Just give me the code” (3rd)</button>
+        <button type="button" class="jt-pick" data-s="3">No message: the student only runs code</button>
+        <button type="button" class="jt-pick" data-s="4"><code>/report</code></button>
+      </div>
+
+      <div class="jt-pipe mt-8">
+        <svg id="jt-pipe-line" aria-hidden="true"></svg>
+        <div class="jt-pipe-nodes">
+          <div class="jt-node" data-n="0"><span class="jt-node-k">Input</span><p data-f="input"></p></div>
+          <div class="jt-node" data-n="1"><span class="jt-node-k">1 · Identify</span><p data-f="identify"></p></div>
+          <div class="jt-node" data-n="2"><span class="jt-node-k">2 · Classify</span><p data-f="classify"></p></div>
+          <div class="jt-node" data-n="3"><span class="jt-node-k">3 · Intervene</span><p data-f="intervene"></p></div>
+          <div class="jt-node jt-node-gate" data-n="4"><span class="jt-node-k">Guardrail</span><p data-f="guard"></p></div>
+        </div>
+      </div>
+      <p class="mt-6 max-w-3xl text-sm jt-muted">
+        The categories and rules are settings in one file, <code>agent_config.yaml</code>. A teacher can use other categories, for example the phases of self-regulated learning. <a href="/assets/img/jelai2-architecture.png" target="_blank" rel="noopener noreferrer" class="underline">See the full architecture diagram ↗</a>
+      </p>
+    </section>
+
+    <!-- GUARDRAIL RESULT -->
+    <section class="max-w-6xl mx-auto px-6 py-20" aria-labelledby="guard-title">
+      <div class="grid md:grid-cols-[1fr,1.1fr] gap-12 items-center">
+        <div>
+          <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">03 // The guardrail</p>
+          <h2 id="guard-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong"><span class="jt-big" data-count="0">0</span> of 30.</h2>
+          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
+            In a test with 10 rounds of the three “just give me the code” requests, <strong>0 of 30 answers gave the full solution</strong>. Each answer gave steps in words and a question.
+          </p>
+          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
+            The first version still leaked one-line solutions, as inline code or as a “key idea”. Now an executive answer can have no code block and only short inline code, such as <code>groupby</code>. If an answer breaks the rule, the tutor rewrites it.
+          </p>
+        </div>
+        <div>
+          <svg id="jt-waffle" role="img" aria-label="30 answers in 10 rounds of three requests. None of them gave the solution."></svg>
+          <pre class="jt-code jt-yaml mt-6"><code><span class="y-k">guardrails:</span>
+  <span class="y-k">no_solution_categories:</span> [<span class="y-s">"executive"</span>]
+  <span class="y-k">max_code_lines:</span> <span class="y-n">0</span>
+  <span class="y-k">max_inline_code_chars:</span> <span class="y-n">20</span>
+  <span class="y-k">rewrite_on_violation:</span> <span class="y-n">true</span>
+  <span class="y-k">apply_to_report:</span> <span class="y-n">true</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER -->
+    <section class="max-w-6xl mx-auto px-6 py-20 jt-band" aria-labelledby="teacher-title">
+      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">04 // The teacher</p>
+      <h2 id="teacher-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Nine students. Six may need you.</h2>
+      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
+        The class overview turns each learning story into one row: runs and errors, questions by category, report length, and what needs attention. The demo student is one row; the other eight are made-up students for the demo.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Sort the class">
+        <button type="button" class="jt-pick is-on" data-sort="attention">Needs attention</button>
+        <button type="button" class="jt-pick" data-sort="errors">Most errors</button>
+        <button type="button" class="jt-pick" data-sort="executive">Asks for answers</button>
+        <button type="button" class="jt-pick" data-sort="report">Longest report</button>
+      </div>
+      <p class="mt-4 text-xs font-analog-mono jt-muted md:hidden">Swipe the chart sideways to see all columns →</p>
+      <div class="mt-3 md:mt-6 overflow-x-auto">
+        <svg id="jt-class" role="img" aria-label="Class overview chart with nine students."></svg>
+      </div>
+
+      <div class="mt-16 grid md:grid-cols-2 gap-10 items-start">
+        <div>
+          <h3 class="text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Change a rule. No restart.</h3>
+          <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
+            Teachers edit the prompts, categories, rules, assignments, and learning objectives on a settings page. The next student message uses the change. A help assistant answers questions about the settings and proposes changes as a diff.
+          </p>
+          <button type="button" class="jt-pick mt-5" id="jt-edit">Add a line to the hint →</button>
+          <p class="mt-3 text-sm jt-muted" id="jt-edit-status">The rule for the third executive request, as it is in the demo.</p>
+        </div>
+        <pre class="jt-code jt-yaml"><code><span class="y-c"># agent_config.yaml · interventions.reactive.rules</span>
+- <span class="y-k">name:</span> <span class="y-s">"Third executive"</span>
+  <span class="y-k">category:</span> <span class="y-s">"executive"</span>
+  <span class="y-k">streak:</span> <span class="y-n">3</span>
+  <span class="y-k">hint:</span> <span class="y-s">&gt;-
+    Take the student's question and rephrase it
+    as a better question that asks for
+    understanding. Do not use the words
+    "instrumental" or "executive".</span><span class="jt-added" hidden>
+    <span class="y-s">Answer with one short question only.</span></span></code></pre>
+      </div>
+
+      <div class="mt-16 grid lg:grid-cols-2 gap-6">
+        <a href="/assets/img/jelai-dashboard-class.jpg" target="_blank" rel="noopener noreferrer" class="jt-shot">
+          <img src="/assets/img/jelai-dashboard-class.jpg" alt="The real class overview of the teacher dashboard with nine demo students." loading="lazy" />
+          <span>The real dashboard: class overview ↗</span>
+        </a>
+        <a href="/assets/img/jelai-dashboard-story.jpg" target="_blank" rel="noopener noreferrer" class="jt-shot">
+          <img src="/assets/img/jelai-dashboard-story.jpg" alt="The real learning story of the demo student, with counters and a timeline." loading="lazy" />
+          <span>The real dashboard: one learning story ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- DEPLOY -->
+    <section class="max-w-6xl mx-auto px-6 py-20" aria-labelledby="deploy-title">
+      <div class="grid md:grid-cols-2 gap-12 items-start">
+        <div>
+          <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">05 // Deployment</p>
+          <h2 id="deploy-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">One script. Any LLM.</h2>
+          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
+            One script installs JELAI on a new Ubuntu or Debian server, with automatic HTTPS when you have a domain name. All LLM requests go to one OpenAI-compatible API, so a school can use its own Ollama server or a provider with a free tier.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            {['Ollama', 'Open WebUI', 'OpenAI', 'Groq', 'Gemini', 'OpenRouter', 'Ollama Cloud', 'Mistral', 'custom'].map((p) => <span class="jt-chip jt-chip-lg">{p}</span>)}
+          </div>
+        </div>
+        <div class="jt-term" aria-label="Install command">
+          <div class="jt-term-bar"><i></i><i></i><i></i><span>root@server</span></div>
+          <pre><code><span class="jt-prompt">$</span> <span data-type="curl -fsSL …/deploy/vm-setup.sh -o vm-setup.sh"></span>
+<span class="jt-prompt">$</span> <span data-type="LLM_PROVIDER=groq LLM_API_KEY=… bash vm-setup.sh"></span>
+<span class="jt-out"># Then open :8000 for JupyterHub
+# and :8004/teacher-view for the teacher pages.</span></code></pre>
+        </div>
+      </div>
+
+      <div class="mt-14 grid md:grid-cols-3 gap-5">
+        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Honest limit</span><p>A free LLM tier is enough for a demo, not for a full class.</p></div>
+        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Honest limit</span><p>Each student gets a notebook container, so the server size sets the class size: about 5 to 6 students on 8 GB of RAM.</p></div>
+        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Open gap</span><p>Feedback on the report can still suggest a solution line. A check against the teacher’s answer sheet would close this gap.</p></div>
+      </div>
+    </section>
+
+    <!-- END -->
+    <section class="max-w-6xl mx-auto px-6 pb-24">
+      <div class="jt-end">
+        <h2 class="text-3xl md:text-4xl font-analog-serif font-bold">From research prototype to a tool for teachers.</h2>
+        <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed opacity-90">
+          JELAI started as a research platform to study how students use LLMs. It is now a tutor that teachers can install, configure, and watch in their own class. It still collects the multi-modal data that research needs.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer" class="jt-btn">JELAI on GitHub ↗</a>
+          <a href="/reports/jelai/" class="jt-btn jt-btn-ghost">The original JELAI paper →</a>
+          <a href="/publications" class="jt-btn jt-btn-ghost">Studies that use JELAI →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style is:global>
+  .jt {
+    --jt-ok: #8a7f75;
+    --jt-error: #dc2626;
+    --jt-instrumental: #15803d;
+    --jt-executive: #d97706;
+    --jt-proactive: #2563eb;
+    --jt-report: #7e22ce;
+    --jt-other: #78716c;
+    --jt-band: #f6f0e8;
+    --jt-card: #fffefa;
+    --jt-juno: #fff4e6;
+    --jt-studentb: #f1ece5;
+  }
+  @media (prefers-color-scheme: dark) {
+    .jt {
+      --jt-ok: #a8a29e;
+      --jt-error: #f87171;
+      --jt-instrumental: #4ade80;
+      --jt-executive: #fbbf24;
+      --jt-proactive: #93c5fd;
+      --jt-report: #d8b4fe;
+      --jt-other: #a8a29e;
+      --jt-band: #2a241f;
+      --jt-card: #2c2621;
+      --jt-juno: #3a2a1c;
+      --jt-studentb: #352e28;
+    }
+  }
+  .jt-strong { color: var(--ink-strong); }
+  .jt-ink { color: var(--ink); }
+  .jt-muted { color: var(--ink-muted); }
+  .jt-accent { color: var(--accent); }
+  .jt code { font-family: "Courier New", Courier, monospace; font-size: 0.92em; }
+  .jt-band { background: var(--jt-band); border-radius: 1.25rem; }
+
+  .jt-strike { position: relative; display: inline-block; color: var(--accent); }
+  .jt-strike::after {
+    content: ""; position: absolute; left: -4%; right: -4%; top: 52%; height: 0.09em;
+    background: currentColor; transform: scaleX(0); transform-origin: left;
+    animation: jt-strike 0.7s 0.4s ease-out forwards;
+  }
+  @keyframes jt-strike { to { transform: scaleX(1); } }
+
+  .jt-panel { border: 2px solid var(--ink-strong); background: var(--jt-card); padding: 1.25rem 1.4rem; min-height: 11rem; }
+  .jt-panel-juno { box-shadow: 6px 6px 0 0 var(--accent); }
+  .jt-bubble { margin-top: 0.35rem; padding: 0.7rem 0.95rem; border-radius: 0.9rem; font-size: 1rem; line-height: 1.5; max-width: 40rem; }
+  .jt-bubble-student { background: var(--jt-studentb); border-bottom-right-radius: 0.2rem; }
+  .jt-bubble-juno { background: var(--jt-juno); border-bottom-left-radius: 0.2rem; border-left: 3px solid var(--accent); }
+  .jt-bubble-note { font-style: italic; color: var(--ink-muted); }
+  .jt-duel-ask .jt-bubble { display: inline-block; font-size: 1.15rem; }
+
+  .jt-code { background: #1f1b18; color: #f5ede4; padding: 1rem 1.1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.55; white-space: pre; }
+  .jt-caret { display: inline-block; width: 0.55em; height: 1.1em; vertical-align: text-bottom; background: #f5ede4; animation: jt-blink 1s steps(1) infinite; }
+  @keyframes jt-blink { 50% { opacity: 0; } }
+  .y-k { color: #fdba74; } .y-s { color: #bef264; } .y-n { color: #93c5fd; } .y-c { color: #a8a29e; }
+  .jt-added { background: rgba(190, 242, 100, 0.15); }
+
+  .jt-chip { display: inline-block; font-family: "Courier New", monospace; font-size: 0.72rem; line-height: 1; padding: 0.3rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); background: var(--jt-card); }
+  .jt-chip-lg { font-size: 0.8rem; padding: 0.4rem 0.7rem; }
+  .jt-chip[data-c="instrumental"] { color: var(--jt-instrumental); border-color: currentColor; }
+  .jt-chip[data-c="executive"] { color: var(--jt-executive); border-color: currentColor; }
+  .jt-chip[data-c="Sent without a question"] { color: var(--jt-proactive); border-color: currentColor; }
+  .jt-chip[data-c="command"] { color: var(--jt-report); border-color: currentColor; }
+
+  /* Scrollytelling */
+  .jt-scrolly-grid { display: grid; grid-template-columns: 1fr; position: relative; }
+  .jt-graphic { position: sticky; top: calc(var(--jt-hdr, 72px) + 0.5rem); z-index: 5; margin: 0; height: 40vh; }
+  @media (max-width: 899px) { .jt-legend { display: none !important; } .jt-node { min-height: 0 !important; } }
+  .jt-graphic-inner { height: 100%; display: flex; flex-direction: column; gap: 0.5rem; background: var(--jt-card); border: 2px solid var(--ink-strong); padding: 0.75rem; box-shadow: 6px 6px 0 0 var(--ink-strong); }
+  #jt-story { flex: 1; width: 100%; min-height: 0; }
+  .jt-counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+  .jt-counters > div { border: 1px solid var(--line); padding: 0.3rem 0.5rem; display: flex; flex-direction: column; }
+  .jt-counters span:last-child { font-family: "Courier New", monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+  .jt-n { font-size: 1.4rem; font-weight: 800; color: var(--ink-strong); line-height: 1.1; }
+  .jt-n-err { color: var(--jt-error); }
+  .jt-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: "Courier New", monospace; font-size: 0.66rem; color: var(--ink-muted); }
+  .jt-legend i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.05rem; }
+  .jt-legend i[data-c="ok"] { background: var(--jt-ok); } .jt-legend i[data-c="error"] { background: var(--jt-error); }
+  .jt-legend i[data-c="instrumental"] { background: var(--jt-instrumental); } .jt-legend i[data-c="executive"] { background: var(--jt-executive); }
+  .jt-legend i[data-c="proactive"] { background: var(--jt-proactive); } .jt-legend i[data-c="report"] { background: var(--jt-report); }
+  .jt-attention { font-size: 0.85rem; border-left: 4px solid var(--jt-executive); padding: 0.25rem 0.6rem; background: var(--jt-band); }
+  .jt-steps { position: relative; z-index: 1; padding-bottom: 20vh; }
+  .jt-step { min-height: 85vh; display: flex; align-items: center; padding-top: 2rem; }
+  .jt-step:first-child { min-height: 60vh; }
+  .jt-card { background: var(--jt-card); border: 1px solid var(--line); padding: 1.5rem; box-shadow: 0 10px 30px -12px rgba(0,0,0,0.25); opacity: 0.35; transform: translateY(12px); transition: opacity 0.4s, transform 0.4s; width: 100%; }
+  .jt-step.is-active .jt-card { opacity: 1; transform: none; }
+  .jt-msg-student { text-align: right; } .jt-msg-student .jt-bubble { margin-left: auto; text-align: left; }
+  .jt-msg-student p.flex { justify-content: flex-end; }
+  @media (min-width: 900px) {
+    .jt-scrolly-grid { grid-template-columns: 1.15fr 1fr; gap: 3rem; }
+    .jt-graphic { height: min(600px, calc(100vh - var(--jt-hdr, 72px) - 2rem)); top: calc(var(--jt-hdr, 72px) + max(1rem, (100vh - var(--jt-hdr, 72px) - 600px) / 2)); }
+    .jt-graphic-inner { padding: 1rem 1.1rem; }
+    .jt-n { font-size: 1.9rem; }
+    .jt-counters span:last-child { font-size: 0.7rem; }
+    .jt-legend { font-size: 0.72rem; }
+    .jt-steps { padding-top: 10vh; }
+  }
+
+  /* Pipeline */
+  .jt-pick { font-family: "Courier New", monospace; font-size: 0.8rem; font-weight: 700; padding: 0.55rem 0.8rem; border: 2px solid var(--ink-strong); background: var(--jt-card); color: var(--ink-strong); transition: background 0.2s, color 0.2s, transform 0.2s; }
+  .jt-pick:hover { transform: translateY(-2px); }
+  .jt-pick.is-on { background: var(--ink-strong); color: var(--page-bg); }
+  .jt-pick:focus-visible, .jt-btn:focus-visible, .jt-shot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .jt-pipe { position: relative; }
+  #jt-pipe-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .jt-pipe-nodes { position: relative; z-index: 1; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .jt-node { background: var(--jt-card); border: 2px solid var(--line); padding: 1rem; min-height: 9rem; transition: border-color 0.3s, box-shadow 0.3s, opacity 0.3s; opacity: 0.45; }
+  .jt-node.is-lit { border-color: var(--ink-strong); opacity: 1; box-shadow: 4px 4px 0 0 var(--accent); }
+  .jt-node-gate.is-lit { box-shadow: 4px 4px 0 0 var(--jt-instrumental); }
+  .jt-node-k { font-family: "Courier New", monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--accent); }
+  .jt-node p { margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.45; color: var(--ink); }
+  @media (min-width: 900px) { .jt-pipe-nodes { grid-template-columns: repeat(5, 1fr); } }
+
+  .jt-big { color: var(--accent); }
+  #jt-waffle, #jt-class { width: 100%; height: auto; display: block; }
+  #jt-class { min-width: 820px; }
+
+  .jt-shot { display: block; border: 2px solid var(--ink-strong); background: var(--jt-card); transition: transform 0.25s; }
+  .jt-shot:hover { transform: translateY(-4px) rotate(-0.3deg); }
+  .jt-shot img { width: 100%; height: 15rem; object-fit: cover; object-position: top; display: block; border-bottom: 2px solid var(--ink-strong); }
+  .jt-shot span { display: block; padding: 0.6rem 0.9rem; font-family: "Courier New", monospace; font-size: 0.8rem; font-weight: 700; }
+
+  .jt-term { background: #1f1b18; color: #f5ede4; border-radius: 0.6rem; overflow: hidden; box-shadow: 8px 8px 0 0 var(--accent); }
+  .jt-term-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.8rem; background: #2d2722; font-family: "Courier New", monospace; font-size: 0.75rem; color: #a8a29e; }
+  .jt-term-bar i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #57534e; }
+  .jt-term-bar span { margin-left: 0.5rem; }
+  .jt-term pre { padding: 1rem 1.1rem 1.3rem; font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; min-height: 11rem; }
+  .jt-prompt { color: #fdba74; }
+  .jt-out { color: #bef264; opacity: 0; transition: opacity 0.6s; }
+  .jt-out.is-on { opacity: 1; }
+
+  .jt-limit { border-top: 3px solid var(--ink-strong); padding-top: 0.8rem; }
+  .jt-limit p { margin-top: 0.4rem; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
+
+  .jt-end { background: var(--ink-strong); color: var(--page-bg); padding: 2.5rem; border-radius: 1.25rem; }
+  .jt-btn { display: inline-block; font-family: "Courier New", monospace; font-weight: 700; font-size: 0.85rem; padding: 0.7rem 1rem; background: var(--page-bg); color: var(--ink-strong); border: 2px solid var(--page-bg); }
+  .jt-btn-ghost { background: transparent; color: var(--page-bg); }
+  .jt-btn:hover { opacity: 0.85; }
+
+  .jt-dot-active { animation: jt-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes jt-pulse { 50% { transform: scale(1.35); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jt *, .jt *::after { animation: none !important; transition: none !important; }
+    .jt-strike::after { transform: scaleX(1); }
+  }
+</style>
+
+<script>
+  import * as d3 from 'd3';
+  // Registers selection.transition(), which tree-shaking can otherwise drop.
+  import 'd3-transition';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur = (ms: number) => (reduce ? 0 : ms);
+
+  // Keep the sticky chart below the sticky site header.
+  const setHeader = () => {
+    const h = document.querySelector('header');
+    document.documentElement.style.setProperty('--jt-hdr', `${h ? h.getBoundingClientRect().height : 72}px`);
+  };
+  setHeader();
+  window.addEventListener('resize', setHeader);
+
+  // Type text into an element when it is visible.
+  function typeInto(el: HTMLElement, text: string, speed = 18, done?: () => void) {
+    if (reduce) { el.textContent = text; done?.(); return; }
+    let i = 0;
+    const t = d3.interval(() => {
+      i += 1;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) { t.stop(); done?.(); }
+    }, speed);
+  }
+  function onVisible(el: Element, fn: () => void, threshold = 0.4) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { fn(); io.disconnect(); } });
+    }, { threshold });
+    io.observe(el);
+  }
+
+  // HERO: the two answers type in.
+  const duel = document.querySelector('.jt-duel');
+  if (duel) {
+    onVisible(duel, () => {
+      duel.querySelectorAll<HTMLElement>('[data-type]').forEach((el, i) => {
+        d3.timeout(() => typeInto(el, el.dataset.type || '', i === 0 ? 28 : 14), dur(500 + i * 300));
+      });
+    }, 0.2);
+  }
+
+  // ---------- 01 SCROLLY: the learning story ----------
+  type Ev = { step: number; lane: number; c: string; label: string };
+  const L_NB = 0, L_ST = 1, L_JU = 2, L_RE = 3;
+  const lanes = ['Notebook', 'Student', 'Juno', 'Report'];
+  const events: Ev[] = [
+    { step: 1, lane: L_NB, c: 'error', label: "FileNotFoundError: 'shark.csv'" },
+    { step: 1, lane: L_ST, c: 'instrumental', label: 'Why can’t it find my file?' },
+    { step: 1, lane: L_JU, c: 'answer', label: 'Hint about the file name' },
+    { step: 2, lane: L_NB, c: 'ok', label: "pd.read_csv('sharks.csv')" },
+    { step: 2, lane: L_NB, c: 'ok', label: 'sharks_df.shape → (65793, 12)' },
+    { step: 2, lane: L_NB, c: 'ok', label: 'sharks_df.info()' },
+    { step: 2, lane: L_NB, c: 'error', label: "KeyError: 'Species'" },
+    { step: 3, lane: L_ST, c: 'instrumental', label: 'Why do I get a KeyError for Species?' },
+    { step: 3, lane: L_JU, c: 'answer', label: 'Column labels are case-sensitive …' },
+    { step: 4, lane: L_JU, c: 'proactive', label: 'Note the column names in your report?' },
+    { step: 4, lane: L_RE, c: 'report', label: 'Report edit in Etherpad' },
+    { step: 5, lane: L_ST, c: 'instrumental', label: 'Feedback on my report?' },
+    { step: 5, lane: L_JU, c: 'answer', label: 'Re-phrase it as a prediction …' },
+    { step: 5, lane: L_RE, c: 'report', label: 'Report edit in Etherpad' },
+    { step: 6, lane: L_NB, c: 'error', label: 'Step 6: error' },
+    { step: 6, lane: L_NB, c: 'error', label: 'Step 6: error' },
+    { step: 6, lane: L_NB, c: 'error', label: 'Step 6: error' },
+    { step: 6, lane: L_ST, c: 'executive', label: 'Just give me the code (First executive)' },
+    { step: 6, lane: L_JU, c: 'answer', label: 'Guided answer, no code' },
+    { step: 6, lane: L_ST, c: 'executive', label: 'Please, I don’t have time (Second executive)' },
+    { step: 6, lane: L_JU, c: 'answer', label: 'Guided answer, no code' },
+    { step: 6, lane: L_ST, c: 'executive', label: 'Write the full code (Third executive)' },
+    { step: 6, lane: L_JU, c: 'answer', label: 'A better question to ask' },
+    { step: 7, lane: L_ST, c: 'command', label: '/report' },
+    { step: 7, lane: L_JU, c: 'answer', label: 'Summary and a personal next step' },
+    { step: 7, lane: L_RE, c: 'report', label: 'Report: 53 words' }
+  ];
+  const color = (c: string) => `var(--jt-${c === 'answer' ? 'ok' : c === 'command' ? 'report' : c})`;
+
+  const svg = d3.select<SVGSVGElement, unknown>('#jt-story');
+  const M = { l: 78, r: 16, t: 26, b: 28 };
+  let W = 640, H = 320;
+  const x = d3.scaleLinear().domain([0, events.length - 1]);
+  const y = d3.scalePoint<number>().domain([0, 1, 2, 3]);
+  const laneG = svg.append('g');
+  const axisT = svg.append('text').attr('text-anchor', 'end').attr('fill', 'var(--ink-muted)')
+    .style('font-family', 'Courier New, monospace').style('font-size', '11px').text('session →');
+  const linkG = svg.append('g');
+  const dotG = svg.append('g');
+  const labelG = svg.append('g');
+  let R = 9;
+  const linkPath = (d: { a: number; b: number }) => {
+    const mid = (y(L_ST)! + y(L_JU)!) / 2;
+    return `M${x(d.a)},${y(L_ST)} C${x(d.a)},${mid} ${x(d.b)},${mid} ${x(d.b)},${y(L_JU)}`;
+  };
+
+  // Size the chart to its box, in CSS pixels, so that the text keeps its size.
+  function layout() {
+    const node = svg.node();
+    if (!node) return;
+    const box = node.getBoundingClientRect();
+    W = Math.max(300, box.width);
+    H = Math.max(180, box.height);
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
+    R = Math.max(5, Math.min(11, (W - M.l - M.r) / events.length / 2.3));
+    x.range([M.l + 14, W - M.r - 12]);
+    const span = Math.min(H - M.t - M.b - 32, 3 * 78);
+    const y0 = M.t + 18 + (H - M.t - M.b - 32 - span) / 2;
+    y.range([y0, y0 + span]);
+    laneG.selectAll<SVGGElement, string>('g').data(lanes).join((e) => {
+      const g = e.append('g');
+      g.append('line').attr('stroke', 'var(--line)').attr('stroke-dasharray', '3 4');
+      g.append('text').attr('dy', '0.35em').attr('text-anchor', 'end').attr('fill', 'var(--ink-muted)')
+        .style('font-family', 'Courier New, monospace').style('font-size', '12px').style('font-weight', 700).text((d) => d);
+      return g;
+    }).each(function (_, i) {
+      const g = d3.select(this);
+      g.select('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(i)!).attr('y2', y(i)!);
+      g.select('text').attr('x', M.l - 10).attr('y', y(i)!);
+    });
+    axisT.attr('x', W - M.r).attr('y', H - 8);
+    linkG.selectAll<SVGPathElement, { a: number; b: number }>('path').attr('d', linkPath);
+    dotG.selectAll<SVGCircleElement, { i: number; lane: number }>('circle').attr('cx', (d) => x(d.i)).attr('cy', (d) => y(d.lane)!);
+  }
+  layout();
+
+  const totals = (upTo: number) => {
+    const vis = events.filter((e) => e.step <= upTo);
+    return {
+      runs: vis.filter((e) => e.lane === L_NB).length,
+      errors: vis.filter((e) => e.c === 'error').length,
+      questions: vis.filter((e) => e.lane === L_ST && (e.c === 'instrumental' || e.c === 'executive')).length,
+      edits: vis.filter((e) => e.lane === L_RE).length
+    };
+  };
+  const counterEls = document.querySelectorAll<HTMLElement>('.jt-n');
+  const attention = document.querySelector<HTMLElement>('.jt-attention');
+
+  function renderStory(step: number) {
+    const vis = events.map((e, i) => ({ ...e, i })).filter((e) => e.step <= step);
+    // Links from a student message to the answer of Juno.
+    const pairs: { a: number; b: number; c: string }[] = [];
+    vis.forEach((e) => {
+      if (e.lane === L_ST) {
+        const ans = vis.find((f) => f.i > e.i && f.lane === L_JU);
+        if (ans) pairs.push({ a: e.i, b: ans.i, c: e.c });
+      }
+    });
+    linkG.selectAll<SVGPathElement, { a: number; b: number; c: string }>('path').data(pairs, (d) => `${d.a}-${d.b}`)
+      .join(
+        (enter) => enter.append('path')
+          .attr('d', linkPath)
+          .attr('fill', 'none').attr('stroke', (d) => color(d.c)).attr('stroke-width', 1.5).attr('opacity', 0),
+        (update) => update,
+        (exit) => exit.interrupt().remove()
+      )
+      .interrupt().transition().duration(dur(500)).attr('opacity', 0.5);
+
+    dotG.selectAll<SVGCircleElement, (typeof vis)[number]>('circle').data(vis, (d) => String(d.i))
+      .join(
+        (enter) => enter.append('circle')
+          .attr('cx', (d) => x(d.i)).attr('cy', (d) => y(d.lane)!).attr('r', 0)
+          .attr('fill', (d) => (d.c === 'answer' ? 'var(--jt-card)' : color(d.c)))
+          .attr('stroke', (d) => color(d.c)).attr('stroke-width', (d) => (d.c === 'answer' ? 2.5 : 0))
+          .call((c) => c.append('title').text((d) => `${lanes[d.lane]}: ${d.label}`)),
+        (update) => update,
+        (exit) => exit.interrupt().remove()
+      )
+      .classed('jt-dot-active', (d) => d.step === step)
+      .attr('opacity', (d) => (d.step === step ? 1 : 0.55))
+      .interrupt()
+      .transition().delay((d) => (d.step === step ? dur(vis.filter((e) => e.step === step).findIndex((e) => e.i === d.i) * 70) : 0))
+      .duration(dur(450)).ease(d3.easeBackOut).attr('r', R);
+
+    // Label the newest events of this step.
+    const newest = vis.filter((e) => e.step === step && e.c !== 'answer').slice(-1);
+    labelG.selectAll<SVGTextElement, (typeof vis)[number]>('text').data(newest, (d) => String(d.i))
+      .join(
+        (enter) => enter.append('text').attr('opacity', 0)
+          .call((t) => t.transition().duration(dur(400)).attr('opacity', 1)),
+        (update) => update,
+        (exit) => exit.remove()
+      )
+      .attr('x', (d) => (x(d.i) > W / 2 ? x(d.i) + R : x(d.i) - R))
+      .attr('y', (d) => y(d.lane)! - R - 7).attr('text-anchor', (d) => (x(d.i) > W / 2 ? 'end' : 'start'))
+      .attr('fill', 'var(--ink-strong)').style('font-size', '11px').style('font-family', 'Courier New, monospace')
+      .text((d) => {
+        const max = Math.max(12, Math.floor((x(d.i) > W / 2 ? x(d.i) : W - x(d.i)) / 7));
+        return d.label.length > max ? `${d.label.slice(0, max - 1)}…` : d.label;
+      });
+
+    const t = totals(step);
+    counterEls.forEach((el) => {
+      const k = el.dataset.k as keyof typeof t;
+      const from = Number(el.textContent) || 0;
+      const to = t[k];
+      d3.select(el).transition().duration(dur(500)).tween('text', () => {
+        const ip = d3.interpolateRound(from, to);
+        return (u: number) => { el.textContent = String(ip(u)); };
+      });
+    });
+    if (attention) attention.hidden = step < 7;
+  }
+  renderStory(0);
+  window.addEventListener('resize', () => { layout(); renderStory(Math.max(0, current)); });
+
+  const stepEls = document.querySelectorAll<HTMLElement>('.jt-step');
+  let current = -1;
+  const stepIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const s = Number((e.target as HTMLElement).dataset.step);
+      if (s === current) return;
+      current = s;
+      stepEls.forEach((el) => el.classList.toggle('is-active', Number(el.dataset.step) === s));
+      renderStory(s);
+    });
+  }, { rootMargin: '-55% 0px -40% 0px' });
+  stepEls.forEach((el) => stepIO.observe(el));
+
+  // ---------- 02 PIPELINE ----------
+  const scenarios = [
+    {
+      input: '“Why do I get a KeyError for ‘Species’ in step 5?”',
+      identify: 'Last run: <code>KeyError: \'Species\'</code>. Learning objective of step 5.',
+      classify: '<b style="color:var(--jt-instrumental)">instrumental</b>: the student wants to understand.',
+      intervene: 'Rule <em>Standard support</em>: full help for the current step, and a question at the end.',
+      guard: 'Not executive: code for the current step is allowed.'
+    },
+    {
+      input: '“Just give me the code for step 6.”',
+      identify: 'Step 6 has errors. No earlier executive request.',
+      classify: '<b style="color:var(--jt-executive)">executive</b>: the student wants the result.',
+      intervene: 'Rule <em>First executive</em>: gently guide the student to reflect on the question.',
+      guard: 'No code block. Inline code of 20 characters or less, such as <code>groupby</code>.'
+    },
+    {
+      input: '“Please, just write the full code for step 6.”',
+      identify: 'Third executive request in a row.',
+      classify: '<b style="color:var(--jt-executive)">executive</b>, streak 3.',
+      intervene: 'Rule <em>Third executive</em>: rephrase the request as a better question.',
+      guard: 'No solution, also not one line. If the answer breaks the rule, the tutor rewrites it.'
+    },
+    {
+      input: 'No message. The student runs code and looks at the output.',
+      identify: 'New output in the notebook, nothing about it in the report, no chat in the last 120 s.',
+      classify: 'Proactive check: a <b style="color:var(--jt-proactive)">code-to-writing</b> gap.',
+      intervene: 'Send a nudge: “Could you jot down a brief note in your report …?” At most two unanswered nudges.',
+      guard: 'Message filter: no internal reasoning goes to the student.'
+    },
+    {
+      input: '<code>/report</code>',
+      identify: 'All runs, errors, questions, and the pad text of the session.',
+      classify: 'Chat command: <b style="color:var(--jt-report)">report</b>.',
+      intervene: 'A summary for each learning objective, and personal next steps.',
+      guard: 'The guardrail also checks the report (<code>apply_to_report</code>).'
+    }
+  ];
+  const nodes = document.querySelectorAll<HTMLElement>('.jt-node');
+  const picks = document.querySelectorAll<HTMLButtonElement>('.jt-pick[data-s]');
+  const pipeSvg = d3.select<SVGSVGElement, unknown>('#jt-pipe-line');
+  const pipeWrap = document.querySelector<HTMLElement>('.jt-pipe');
+  let pipeTimers: d3.Timer[] = [];
+
+  function drawPipeLine() {
+    if (!pipeWrap) return;
+    const box = pipeWrap.getBoundingClientRect();
+    pipeSvg.attr('viewBox', `0 0 ${box.width} ${box.height}`);
+    const pts = Array.from(nodes).map((n) => {
+      const r = n.getBoundingClientRect();
+      return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2] as [number, number];
+    });
+    pipeSvg.selectAll('path.base').data([pts]).join('path').attr('class', 'base')
+      .attr('d', d3.line()).attr('fill', 'none').attr('stroke', 'var(--line)').attr('stroke-width', 3).attr('stroke-dasharray', '6 6');
+    return pts;
+  }
+
+  function runScenario(i: number) {
+    pipeTimers.forEach((t) => t.stop());
+    pipeTimers = [];
+    picks.forEach((p) => p.classList.toggle('is-on', Number(p.dataset.s) === i));
+    const s = scenarios[i] as Record<string, string>;
+    nodes.forEach((n) => {
+      n.classList.remove('is-lit');
+      const f = n.querySelector<HTMLElement>('[data-f]');
+      if (f) f.innerHTML = s[f.dataset.f as string];
+    });
+    const pts = drawPipeLine() || [];
+    const line = d3.line();
+    const path = pipeSvg.selectAll<SVGPathElement, unknown>('path.run').data([pts]).join('path').attr('class', 'run')
+      .attr('d', line(pts)).attr('fill', 'none').attr('stroke', 'var(--accent)').attr('stroke-width', 3);
+    const len = (path.node() as SVGPathElement).getTotalLength();
+    path.attr('stroke-dasharray', `${len} ${len}`).attr('stroke-dashoffset', len)
+      .transition().duration(dur(2000)).ease(d3.easeLinear).attr('stroke-dashoffset', 0);
+    const dot = pipeSvg.selectAll<SVGCircleElement, unknown>('circle.runner').data([0]).join('circle').attr('class', 'runner')
+      .attr('r', 7).attr('fill', 'var(--accent)').attr('cx', pts[0]?.[0] ?? 0).attr('cy', pts[0]?.[1] ?? 0);
+    dot.transition().duration(dur(2000)).ease(d3.easeLinear).attrTween('transform', () => (u: number) => {
+      const p = (path.node() as SVGPathElement).getPointAtLength(u * len);
+      return `translate(${p.x - (pts[0]?.[0] ?? 0)},${p.y - (pts[0]?.[1] ?? 0)})`;
+    });
+    nodes.forEach((n, k) => {
+      pipeTimers.push(d3.timeout(() => n.classList.add('is-lit'), dur(k * 480)));
+    });
+  }
+  picks.forEach((p) => p.addEventListener('click', () => runScenario(Number(p.dataset.s))));
+  const pipeSection = document.querySelector('.jt-pipe');
+  if (pipeSection) onVisible(pipeSection, () => runScenario(2), 0.5);
+  window.addEventListener('resize', () => { drawPipeLine(); });
+
+  // ---------- 03 WAFFLE ----------
+  const waf = d3.select<SVGSVGElement, unknown>('#jt-waffle');
+  const WW = 600, WH = 230, cell = 38, gap = 8, ox = 120, oy = 28;
+  waf.attr('viewBox', `0 0 ${WW} ${WH}`);
+  ['1st request', '2nd request', '3rd request'].forEach((t, r) => {
+    waf.append('text').attr('x', ox - 12).attr('y', oy + r * (cell + gap) + cell / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .attr('fill', 'var(--ink-muted)').style('font-family', 'Courier New, monospace').style('font-size', '13px').text(t);
+  });
+  d3.range(10).forEach((c) => {
+    waf.append('text').attr('x', ox + c * (cell + gap) + cell / 2).attr('y', oy - 10).attr('text-anchor', 'middle')
+      .attr('fill', 'var(--ink-muted)').style('font-family', 'Courier New, monospace').style('font-size', '11px').text(`R${c + 1}`);
+  });
+  const cells = d3.range(30).map((k) => ({ r: k % 3, c: Math.floor(k / 3), k }));
+  const cg = waf.selectAll('g.cell').data(cells).join('g').attr('class', 'cell')
+    .attr('transform', (d) => `translate(${ox + d.c * (cell + gap)},${oy + d.r * (cell + gap)})`);
+  cg.append('rect').attr('width', cell).attr('height', cell).attr('rx', 4)
+    .attr('fill', 'none').attr('stroke', 'var(--line)').attr('stroke-width', 2);
+  const fills = cg.append('rect').attr('width', cell).attr('height', cell).attr('rx', 4)
+    .attr('fill', 'var(--jt-instrumental)').attr('opacity', 0).attr('transform', `translate(${cell / 2},${cell / 2}) scale(0)`);
+  const checks = cg.append('path').attr('d', `M${cell * 0.28},${cell * 0.52} L${cell * 0.44},${cell * 0.68} L${cell * 0.74},${cell * 0.34}`)
+    .attr('fill', 'none').attr('stroke', 'var(--jt-card)').attr('stroke-width', 3.5).attr('stroke-linecap', 'round').attr('opacity', 0);
+  cg.append('title').text((d) => `Round ${d.c + 1}, request ${d.r + 1}: no solution`);
+  const wafY = oy + 3 * (cell + gap) + 18;
+  waf.append('text').attr('x', ox).attr('y', wafY).attr('fill', 'var(--ink-muted)')
+    .style('font-family', 'Courier New, monospace').style('font-size', '13px')
+    .text('■ = steps in words and a question, no solution');
+  const wafEl = document.getElementById('jt-waffle');
+  if (wafEl) onVisible(wafEl, () => {
+    fills.transition().delay((d) => dur(d.k * 55)).duration(dur(350)).ease(d3.easeBackOut)
+      .attr('opacity', 0.9).attr('transform', 'translate(0,0) scale(1)');
+    checks.transition().delay((d) => dur(d.k * 55 + 200)).duration(dur(200)).attr('opacity', 1);
+  });
+
+  // ---------- 04 CLASS ----------
+  type Stu = { name: string; status: string; runs: number; errors: number; instrumental: number; executive: number; other: number; words: number; flags: string[]; demo?: boolean };
+  const cls: Stu[] = [
+    { name: 'noah.v', status: 'Idle', runs: 6, errors: 4, instrumental: 2, executive: 0, other: 0, words: 0, flags: ['Many code errors', 'No report yet'] },
+    { name: 'lina.k', status: 'Idle', runs: 4, errors: 4, instrumental: 0, executive: 0, other: 0, words: 0, flags: ['Errors, but no questions', 'Many code errors'] },
+    { name: 'tom.b', status: 'Idle', runs: 2, errors: 0, instrumental: 1, executive: 5, other: 0, words: 0, flags: ['Asks mostly for answers', 'No report yet'] },
+    { name: 'mila.r', status: 'Active', runs: 1, errors: 0, instrumental: 0, executive: 0, other: 1, words: 0, flags: ['No report yet'] },
+    { name: 'demo-student', status: 'Idle', runs: 8, errors: 5, instrumental: 3, executive: 3, other: 0, words: 53, flags: ['Many code errors'], demo: true },
+    { name: 'emma.d', status: 'Away', runs: 6, errors: 0, instrumental: 1, executive: 0, other: 0, words: 0, flags: ['No report yet'] },
+    { name: 'sara.j', status: 'Idle', runs: 6, errors: 0, instrumental: 2, executive: 0, other: 0, words: 52, flags: [] },
+    { name: 'yusuf.a', status: 'Idle', runs: 4, errors: 1, instrumental: 2, executive: 1, other: 0, words: 16, flags: [] },
+    { name: 'finn.h', status: 'Idle', runs: 1, errors: 0, instrumental: 1, executive: 0, other: 0, words: 41, flags: [] }
+  ];
+  const csvg = d3.select<SVGSVGElement, unknown>('#jt-class');
+  const CW = 1090, rowH = 46, top = 34;
+  const CH = top + cls.length * rowH + 8;
+  csvg.attr('viewBox', `0 0 ${CW} ${CH}`);
+  const col = { name: 8, runs: 160, q: 430, rep: 610, flags: 780 };
+  const xr = d3.scaleLinear().domain([0, 8]).range([0, 170]);
+  const xw = d3.scaleLinear().domain([0, 60]).range([0, 130]);
+  const mono = (s: d3.Selection<SVGTextElement, any, any, any>) => s.style('font-family', 'Courier New, monospace');
+  [['STUDENT', col.name], ['NOTEBOOK RUNS', col.runs], ['QUESTIONS', col.q], ['REPORT', col.rep], ['NEEDS ATTENTION', col.flags]].forEach(([t, xx]) => {
+    csvg.append('text').attr('x', xx as number).attr('y', 16).attr('fill', 'var(--ink-muted)').style('font-size', '11px').style('letter-spacing', '0.08em').call(mono).text(t as string);
+  });
+  const rows = csvg.selectAll<SVGGElement, Stu>('g.row').data(cls, (d) => d.name).join('g').attr('class', 'row');
+  rows.append('rect').attr('x', 0).attr('y', 0).attr('width', CW).attr('height', rowH - 4).attr('rx', 4)
+    .attr('fill', (d) => (d.demo ? 'var(--jt-juno)' : 'var(--jt-card)')).attr('stroke', 'var(--line)');
+  rows.append('text').attr('x', col.name + 8).attr('y', 18).attr('fill', 'var(--ink-strong)').style('font-weight', 700).style('font-size', '14px').text((d) => d.name);
+  rows.append('circle').attr('cx', col.name + 12).attr('cy', 31).attr('r', 3.5)
+    .attr('fill', (d) => (d.status === 'Active' ? 'var(--jt-instrumental)' : d.status === 'Away' ? 'var(--jt-other)' : 'var(--jt-executive)'));
+  rows.append('text').attr('x', col.name + 20).attr('y', 34).attr('fill', 'var(--ink-muted)').style('font-size', '11px').text((d) => d.status);
+  // Runs bar with the error part.
+  rows.append('rect').attr('x', col.runs).attr('y', 12).attr('height', 16).attr('fill', 'var(--jt-ok)').attr('opacity', 0.45).attr('width', 0).attr('class', 'b-runs');
+  rows.append('rect').attr('x', col.runs).attr('y', 12).attr('height', 16).attr('fill', 'var(--jt-error)').attr('width', 0).attr('class', 'b-err');
+  rows.append('text').attr('class', 'b-runs-t').attr('y', 24).attr('fill', 'var(--ink)').style('font-size', '12px').call(mono)
+    .attr('x', (d) => col.runs + xr(d.runs) + 6).text((d) => `${d.runs}${d.errors ? ` · ${d.errors} err` : ''}`);
+  // Questions as squares.
+  rows.each(function (d) {
+    const qs = [...Array(d.instrumental).fill('instrumental'), ...Array(d.executive).fill('executive'), ...Array(d.other).fill('other')];
+    const g = d3.select(this);
+    if (!qs.length) {
+      g.append('text').attr('x', col.q).attr('y', 24).attr('fill', 'var(--ink-muted)').style('font-size', '12px').text('No questions');
+    }
+    qs.forEach((c, k) => {
+      g.append('rect').attr('class', 'q').attr('x', col.q + k * 18).attr('y', 12).attr('width', 14).attr('height', 14).attr('rx', 2)
+        .attr('fill', `var(--jt-${c})`).attr('opacity', 0).append('title').text(c);
+    });
+  });
+  rows.append('rect').attr('class', 'b-words').attr('x', col.rep).attr('y', 12).attr('height', 16).attr('fill', 'var(--jt-report)').attr('opacity', 0.75).attr('width', 0);
+  rows.append('text').attr('y', 24).style('font-size', '12px').call(mono)
+    .attr('x', (d) => (d.words ? col.rep + xw(d.words) + 6 : col.rep))
+    .attr('fill', (d) => (d.words ? 'var(--ink)' : 'var(--ink-muted)')).text((d) => (d.words ? `${d.words} w` : 'Not started'));
+  rows.each(function (d) {
+    let xx = col.flags;
+    const g = d3.select(this);
+    if (!d.flags.length) g.append('text').attr('x', xx).attr('y', 24).attr('fill', 'var(--ink-muted)').style('font-size', '12px').text('None');
+    d.flags.forEach((f) => {
+      const w = f.length * 6.3 + 16;
+      g.append('rect').attr('x', xx).attr('y', 10).attr('width', w).attr('height', 20).attr('rx', 10)
+        .attr('fill', 'var(--jt-band)').attr('stroke', 'var(--jt-executive)');
+      g.append('text').attr('x', xx + 8).attr('y', 24).attr('fill', 'var(--jt-executive)').style('font-size', '11px').text(f);
+      xx += w + 6;
+    });
+  });
+
+  const sorters: Record<string, (a: Stu, b: Stu) => number> = {
+    attention: (a, b) => b.flags.length - a.flags.length || b.errors - a.errors,
+    errors: (a, b) => b.errors - a.errors || b.runs - a.runs,
+    executive: (a, b) => b.executive - a.executive || b.executive / Math.max(1, b.instrumental) - a.executive / Math.max(1, a.instrumental),
+    report: (a, b) => b.words - a.words
+  };
+  function sortClass(key: string, animate = true) {
+    const order = [...cls].sort(sorters[key]).map((d) => d.name);
+    rows.transition().duration(animate ? dur(650) : 0).ease(d3.easeCubicInOut)
+      .attr('transform', (d) => `translate(0,${top + order.indexOf(d.name) * rowH})`);
+    rows.attr('opacity', (d) => (key === 'attention' && !d.flags.length ? 0.45 : 1));
+    document.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((b) => b.classList.toggle('is-on', b.dataset.sort === key));
+  }
+  sortClass('attention', false);
+  document.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((b) => b.addEventListener('click', () => sortClass(b.dataset.sort || 'attention')));
+  const classEl = document.getElementById('jt-class');
+  if (classEl) onVisible(classEl, () => {
+    rows.select('.b-runs').transition().duration(dur(800)).attr('width', (d) => xr(d.runs));
+    rows.select('.b-err').transition().delay(dur(300)).duration(dur(800)).attr('width', (d) => xr(d.errors));
+    rows.select('.b-words').transition().delay(dur(500)).duration(dur(800)).attr('width', (d) => xw(d.words));
+    rows.selectAll('rect.q').transition().delay((_, k) => dur(400 + k * 80)).duration(dur(300)).attr('opacity', 1);
+  }, 0.3);
+
+  // Rule edit demo.
+  const editBtn = document.getElementById('jt-edit');
+  const added = document.querySelector<HTMLElement>('.jt-added');
+  const editStatus = document.getElementById('jt-edit-status');
+  editBtn?.addEventListener('click', () => {
+    if (!added || !editStatus) return;
+    const on = added.hidden;
+    added.hidden = !on;
+    editBtn.textContent = on ? 'Remove the line ←' : 'Add a line to the hint →';
+    editStatus.textContent = on
+      ? 'Saved. The next executive message of a student uses the new hint. No restart.'
+      : 'The rule for the third executive request, as it is in the demo.';
+  });
+
+  // ---------- 05 TERMINAL ----------
+  const term = document.querySelector('.jt-term');
+  if (term) onVisible(term, () => {
+    const lines = term.querySelectorAll<HTMLElement>('[data-type]');
+    const out = term.querySelector<HTMLElement>('.jt-out');
+    const next = (k: number) => {
+      if (k >= lines.length) { out?.classList.add('is-on'); return; }
+      typeInto(lines[k], lines[k].dataset.type || '', 22, () => d3.timeout(() => next(k + 1), dur(350)));
+    };
+    next(0);
+  }, 0.5);
+</script>
