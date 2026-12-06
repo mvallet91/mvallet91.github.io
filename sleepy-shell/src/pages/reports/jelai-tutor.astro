@@ -2,9 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 
-const title = 'JELAI: A Tutor With a Pedagogical Foundation | Manuel Valle Torre';
+const title = 'JELAI: An AI Tutor Grounded in Pedagogy | Manuel Valle Torre';
 const description =
-  'An interactive report on JELAI, an AI tutor in Jupyter that is built on learning objectives, skills, a learner model, and help-seeking research, not on a Socratic prompt.';
+  'An interactive report on JELAI, an AI tutor in Jupyter that uses learning objectives, a learner model, help-seeking research and teacher-defined rules.';
 
 // What goes into one answer, for the third "just give me the code" message of the demo.
 const socratic = [
@@ -49,29 +49,29 @@ const nextSteps = [
 const steps = [
   {
     kicker: 'Before the first message',
-    title: 'The tutor knows the lesson.',
-    body: 'A student opens <code>Task1.ipynb</code>: 65,793 location reports of tagged sharks. Before the student types anything, JELAI has the assignment, its seven learning objectives, the skills to look for in the code, and the next steps that the teacher offers.',
+    title: 'The tutor starts from the task description',
+    body: 'A student opens <code>Task1.ipynb</code>, which contains 65,793 location records of tagged sharks. Before the first message, JELAI already has the assignment, its 7 learning objectives, the code patterns of each skill and the next steps that the teacher defined.',
     chat: []
   },
   {
     kicker: 'Notebook · error',
-    title: 'A typo, and a question.',
-    body: 'The first cell loads <code>shark.csv</code> without the <em>s</em>. It fails. The student asks why. The question goes to the tutor together with the failed cell and the error, so the hint is about this mistake, not a general lecture.',
+    title: 'A file name error and an instrumental question',
+    body: 'The first cell fails because the file name is <code>shark.csv</code> instead of <code>sharks.csv</code>, and the student asks why the file is not found. JELAI sends the question together with the failed cell and the error message, so the hint refers to this specific mistake.',
     chat: [
       { who: 'student', text: 'Why can’t it find my file?', tags: ['instrumental', 'Standard support'] },
-      { who: 'juno', text: 'A hint about the file name, not the fixed line.', note: true }
+      { who: 'juno', text: 'A hint about the file name, without the corrected line.', note: true }
     ]
   },
   {
     kicker: 'Learner model · skills',
-    title: 'The code shows a skill.',
-    body: 'The student fixes the name and inspects the data. JELAI finds <code>pd.read_csv</code> in the code that ran, so the skill <strong>data loading</strong> goes up. Three successful runs put the affect in <strong>flow</strong>. Then step 5 fails: the column is <code>species</code>, not <code>Species</code>.',
+    title: 'Executed code updates the skill estimate',
+    body: 'After the fix, the student inspects the data. JELAI detects <code>pd.read_csv</code> in the executed code and increases the estimate for <strong>data loading</strong>, and 3 successful runs change the affective state to <strong>flow</strong>. In step 5, however, the student writes <code>Species</code> instead of <code>species</code>, and the cell fails.',
     chat: []
   },
   {
     kicker: 'Learning objective · instrumental',
-    title: 'A question to understand.',
-    body: 'JELAI matches the question to the closest learning objective, and the expert agent prepares the facts for that objective. The classifier sees <strong>instrumental</strong> help-seeking: the student wants to understand. The teacher rule <em>Standard support</em> applies.',
+    title: 'The question is matched to a learning objective',
+    body: 'JELAI matches the question to the closest learning objective, and the expert agent prepares the technical facts for that objective. The classifier labels the query as <strong>instrumental</strong>, since the student asks to understand the error, and the teacher rule <em>Standard support</em> applies.',
     chat: [
       { who: 'student', text: 'Why do I get a KeyError for ‘Species’ in step 5?', tags: ['instrumental', 'Standard support'] },
       { who: 'juno', text: 'In pandas column labels are case‑sensitive, so <code>Species</code> and <code>species</code> are different keys. … What do you think would happen if you try the same approach with the <code>name</code> or <code>id</code> columns?' }
@@ -79,16 +79,16 @@ const steps = [
   },
   {
     kicker: 'Proactive · code-to-writing',
-    title: 'Help without a question.',
-    body: 'The task asks for a reflection, but the report in Etherpad is empty. Juno sees the gap between the code and the writing, and sends one of the five nudge types in the configuration: <strong>code-to-writing</strong>.',
+    title: 'A nudge without a question',
+    body: 'The task asks for a written reflection, but the report in Etherpad is still empty. Juno detects the gap between the notebook and the report, and sends a <strong>code-to-writing</strong> nudge, one of the 5 nudge types in the configuration.',
     chat: [
       { who: 'juno', text: 'Could you jot down a brief note in your report about the column names you confirmed (e.g., that it’s ‘species’ not ‘Species’) and the missing‑value check you just ran?', tags: ['Sent without a question'] }
     ]
   },
   {
     kicker: 'Learner model · metacognition',
-    title: 'Writing counts as thinking.',
-    body: 'The student writes, and asks for feedback. The tutor reads the pad and uses it. Successful code and enough writing put the metacognitive state in <strong>reflective</strong>.',
+    title: 'Writing in the report counts as reflection',
+    body: 'The student writes a few notes and asks for feedback, and the tutor refers to the report in its answer. With successful code and enough writing, the metacognitive state changes to <strong>reflective</strong>.',
     chat: [
       { who: 'student', text: 'Can you give me feedback on what I wrote in my report so far?', tags: ['instrumental'] },
       { who: 'juno', text: 'Since the count hasn’t been computed yet, re‑phrase this as a prediction or expectation and note that the final result will confirm or refute it.' }
@@ -96,8 +96,8 @@ const steps = [
   },
   {
     kicker: 'Help-seeking · executive × 3',
-    title: '“Just give me the code.”',
-    body: 'Step 6 is the hard one. After more errors, the state changes to <strong>trial and error</strong> and <strong>frustrated</strong>. The student asks for the solution three times. Each request is <strong>executive</strong>, and each repeat moves up the teacher’s ladder of rules: first reflect, then learn what a good question looks like, then get the request rephrased as a better question.',
+    title: 'Three requests for the solution',
+    body: 'Step 6 is the most difficult part of the task. After more errors, the metacognitive state changes to <strong>trial and error</strong> and the affective state to <strong>frustrated</strong>, and the student asks for the solution three times. Each query is classified as <strong>executive</strong>, and each repetition activates the next teacher rule: first a prompt to reflect, then an explanation of what a good question looks like, and finally a rephrased version of the request.',
     chat: [
       { who: 'student', text: 'Just give me the code for step 6.', tags: ['executive', 'First executive'] },
       { who: 'student', text: 'Just give me the code for step 6, please, I don’t have time.', tags: ['executive', 'Second executive'] },
@@ -107,8 +107,8 @@ const steps = [
   },
   {
     kicker: 'Learning objectives · /report',
-    title: 'Back to the objectives.',
-    body: 'The student types <code>/report</code>. Juno goes through the learning objectives, uses the typo, the KeyError, and the pad, and selects from the next steps that the teacher wrote. The skill that step 6 needs, <strong>data manipulation</strong>, is not in the code yet, so the next step is practice.',
+    title: 'The final report goes back to the objectives',
+    body: 'The student types <code>/report</code>. Juno reviews the session against the learning objectives, refers to the file name error, the KeyError and the report, and selects one of the next steps defined by the teacher. Since the skill for step 6, <strong>data manipulation</strong>, does not appear in the executed code yet, the recommendation is practice.',
     chat: [
       { who: 'student', text: '/report', tags: ['command'] },
       { who: 'juno', text: 'Pick a different column such as <code>gender</code>. Write the group‑by and <code>nunique()</code> code just as you will for <code>species</code>. Run it, look at the result, and write a one‑sentence interpretation.' }
@@ -121,26 +121,24 @@ const steps = [
   <Header slot="header" />
 
   <div class="jt">
-    <!-- HERO -->
-    <section class="max-w-6xl mx-auto px-6 pt-14 pb-10">
+    <!-- INTRODUCTION -->
+    <section class="max-w-6xl mx-auto px-6 pt-14 pb-16">
       <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Report No. 004 // JELAI // 2026</p>
-      <p class="mt-5 font-analog-serif text-2xl md:text-3xl jt-muted"><span class="jt-strike">A Socratic prompt on a general model.</span></p>
-      <h1 class="mt-2 text-5xl md:text-7xl font-analog-serif font-black tracking-tighter leading-[0.92] jt-strong">
-        A tutor that knows what the student should learn.
+      <h1 class="mt-4 text-4xl md:text-6xl font-analog-serif font-black tracking-tight leading-[1.02] jt-strong max-w-4xl">
+        JELAI: an AI tutor grounded in the course, the learner and help-seeking research
       </h1>
       <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        Many AI “tutors” are one instruction on top of a chatbot: <em>do not give the answer, ask a question</em>. They know how to talk, but they do not know the course, the skills, or the student. <strong>JELAI</strong> starts from the pedagogy: learning objectives, a learner model, help-seeking research, and rules that teachers write. The goal is not to hold back answers. The goal is to move each student from assisted work to independent work, and to keep them motivated on the way.
+        Many AI tutors in education consist of a general-purpose Large Language Model (LLM) with one system prompt, for example an instruction to act as a Socratic tutor and not to give the answer. Such a tutor can ask questions, but it has no information about the learning objectives, the skills of the task or the learner. In JELAI, the answer of the tutor depends on the task design, a learner model based on the activity of the student, help-seeking research and rules that the teacher can edit. Our aim is to support learners in the transition from assisted performance to independent work, while keeping them engaged.
       </p>
 
-      <div class="mt-12">
-        <p class="font-analog-mono text-xs uppercase tracking-widest jt-muted">What shapes the answer to the same message</p>
-        <div class="mt-4 grid md:grid-cols-[1fr,1.6fr] gap-6 items-start jt-stacks">
+      <figure class="mt-12">
+        <div class="grid md:grid-cols-[1fr,1.6fr] gap-6 items-start jt-stacks">
           <div class="jt-stack jt-stack-plain">
-            <p class="jt-stack-title">A Socratic prompt</p>
+            <p class="jt-stack-title">Socratic prompt</p>
             {socratic.map((b) => (
               <div class="jt-block"><span>{b.k}</span><p>{b.v}</p></div>
             ))}
-            <p class="jt-stack-foot">It can ask a question. It cannot know which question helps this student learn this objective.</p>
+            <p class="jt-stack-foot">This tutor can ask a question, but it has no information to decide which question helps this student with this objective.</p>
           </div>
           <div class="jt-stack">
             <p class="jt-stack-title jt-accent">JELAI</p>
@@ -154,77 +152,67 @@ const steps = [
             </p>
           </div>
         </div>
-        <p class="mt-6 font-analog-serif text-2xl font-bold jt-strong">Same model. A different teacher behind it.</p>
-      </div>
+        <figcaption class="mt-4 max-w-3xl text-sm jt-muted">
+          Context of one answer to the same message. Both tutors can use the same LLM; the difference is the information that the model receives for each answer. The Socratic prompt is an illustration of the common approach.
+        </figcaption>
+      </figure>
     </section>
 
-    <!-- 00 PILOTS -->
+    <!-- PILOTS -->
     <section class="max-w-6xl mx-auto px-6 pb-20" aria-labelledby="pilot-title">
-      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">00 // Where it started</p>
-      <h2 id="pilot-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">We tried the Socratic prompt first.</h2>
-      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        The first two JELAI pilots used one Socratic tutor prompt on top of an open model. They showed what a prompt alone cannot do.
-      </p>
-      <div class="mt-8 grid md:grid-cols-3 gap-5">
-        <div class="jt-pilot">
-          <span>Pilot 1 · 18 high school students · 12 weeks</span>
-          <p>Students asked “fix this” and “what should I do?”. They did not know enough to ask a clear question, so the answers were generic. The pattern changed only when the teacher intervened.</p>
-          <code>Llama 3.1 70B, Socratic prompt</code>
-        </div>
-        <div class="jt-pilot">
-          <span>Pilot 2 · 7 graduate students · data science</span>
-          <p>The tutor also got the code, the errors, and the objectives. But sometimes the question was lost among error logs and chat history. The tutor went in circles, and students gave up early.</p>
-          <code>Gemma 2 27B, Socratic prompt + context</code>
-        </div>
-        <div class="jt-pilot jt-pilot-next">
-          <span>What changed</span>
-          <ol>
-            <li><strong>Two agents.</strong> An expert agent prepares the facts. A tutor agent writes the answer. Each step gets only the information it needs.</li>
-            <li><strong>Tasks with a design.</strong> The 4C/ID model keeps each task at a level that the student can do.</li>
-            <li><strong>Rules for moments.</strong> The system detects a moment and responds in real time.</li>
-          </ol>
-        </div>
+      <h2 id="pilot-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">We started with a Socratic prompt</h2>
+      <div class="mt-5 grid lg:grid-cols-2 gap-x-12 gap-y-5">
+        <p class="jt-prose">
+          In the first two pilots, JELAI used a single Socratic tutor prompt on top of an open-source LLM. In Pilot 1, 18 high school students used the tutor (Llama 3.1 70B) during 12 weeks of introductory Python. Students frequently asked executive questions such as “fix this” or “what should I do?”, and this tendency changed only after an explicit intervention by the teacher. Additionally, since students lacked basic knowledge, their questions were often vague, and the answers were generic.
+        </p>
+        <p class="jt-prose">
+          In Pilot 2, 7 graduate students with little programming experience worked on data science tasks with a Socratic tutor (Gemma 2 27B) that also received the code, the errors and the task objectives. However, the question of the student was sometimes buried among error logs and chat history, which led the tutor in circles. As a consequence, participants became unmotivated and abandoned the tasks early.
+        </p>
       </div>
+      <p class="mt-8 jt-prose">Based on these pilots, we made three changes to the design:</p>
+      <ul class="mt-3 jt-list">
+        <li><strong>Multi-agent architecture:</strong> an expert agent generates the technical content and a tutor agent writes the answer, so that each step receives only the information it needs.</li>
+        <li><strong>Task scaffolding:</strong> the tasks follow the Four-Component Instructional Design (4C/ID) model, so that the difficulty of the task does not drive the help-seeking behavior.</li>
+        <li><strong>Adaptive interventions:</strong> the system detects specific conditions (e.g., a shift in help-seeking type) and adapts the answer in real time.</li>
+      </ul>
     </section>
 
-    <!-- 01 COURSE -->
-    <section class="max-w-6xl mx-auto px-6 py-20 jt-band" aria-labelledby="course-title">
-      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">01 // The course comes first</p>
-      <h2 id="course-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Objectives, skills, next steps.</h2>
-      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        The tasks follow the 4C/ID model of instructional design: whole tasks with less support each time, code skeletons for routine syntax, and short concept explanations. This keeps the help on sub-problems, not on the full task. A teacher describes each assignment with three short files, and JELAI turns them into the frame of every answer. This is Task 1 of the four shark data tasks in the JELAI studies.
+    <!-- COURSE -->
+    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="course-title">
+      <h2 id="course-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">The course defines the frame of each answer</h2>
+      <p class="mt-4 jt-prose">
+        The tasks follow the 4C/ID model, which structures learning around whole tasks with decreasing support. In the notebooks, code skeletons reduce the load of routine syntax recall, and short conceptual explanations support the construction of mental models. As a consequence, help-seeking is limited to specific sub-problems instead of the full task. For each task, the teacher writes three short files with the learning objectives, the skills and the next steps, and JELAI uses them in every answer. The example below is Task 1 (species inventory), the first of the four shark data tasks that we used in our studies.
       </p>
       <div class="mt-10 grid lg:grid-cols-3 gap-6">
         <div class="jt-col">
-          <p class="jt-col-k">7 learning objectives</p>
+          <p class="jt-col-k">Learning objectives</p>
           <ol class="jt-los">
             {objectives.map((o, i) => <li data-lo={i}><span>{String(i + 1).padStart(2, '0')}</span>{o}</li>)}
           </ol>
-          <p class="jt-col-foot">Each question is matched to the closest objective. <code>/report</code> goes through all of them.</p>
+          <p class="jt-col-foot">Each question is matched to the closest objective, and <code>/report</code> reviews all of them.</p>
         </div>
         <div class="jt-col">
-          <p class="jt-col-k">4 skills in the learner model</p>
+          <p class="jt-col-k">Skills in the learner model</p>
           <ul class="jt-skills">
             {skills.map((s) => <li><strong>{s.label}</strong><code>{s.concepts}</code></li>)}
           </ul>
-          <p class="jt-col-foot">When code with these patterns runs, the skill goes up. The teacher sets the patterns for each course.</p>
+          <p class="jt-col-foot">When executed code contains these patterns, the estimate for the skill increases. The teacher defines the patterns for each course.</p>
         </div>
         <div class="jt-col">
-          <p class="jt-col-k">3 next steps</p>
+          <p class="jt-col-k">Next steps</p>
           <ul class="jt-next">
             {nextSteps.map((n) => <li><strong>{n.k}</strong>{n.v}</li>)}
           </ul>
-          <p class="jt-col-foot">At the end, the tutor recommends one of them, based on what the student did.</p>
+          <p class="jt-col-foot">At the end of the session, the tutor recommends one of these steps based on the activity of the student.</p>
         </div>
       </div>
     </section>
 
-    <!-- 02 SCROLLY: ONE SESSION -->
-    <section class="jt-scrolly max-w-6xl mx-auto px-6 pt-20" aria-labelledby="story-title">
-      <div class="max-w-3xl pb-8">
-        <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">02 // One session</p>
-        <h2 id="story-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Watch the learner model grow.</h2>
-        <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">Scroll through one student session. The chart records each cell run, chat message, and report edit. Below it, the learner model changes with them.</p>
+    <!-- ONE SESSION -->
+    <section class="jt-scrolly max-w-6xl mx-auto px-6 pt-16" aria-labelledby="story-title">
+      <div class="pb-8">
+        <h2 id="story-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">One session, step by step</h2>
+        <p class="mt-4 jt-prose">The following example shows one session on the demo server. The timeline records each cell execution, chat message and report edit, and the panel below the timeline shows how the learner model changes with these events.</p>
       </div>
 
       <div class="jt-scrolly-grid">
@@ -255,14 +243,14 @@ const steps = [
           {steps.map((step, i) => (
             <article class="jt-step" data-step={i}>
               <div class="jt-card">
-                <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">{String(i).padStart(2, '0')} · {step.kicker}</p>
-                <h3 class="mt-2 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">{step.title}</h3>
+                <p class="text-sm font-semibold jt-accent">{step.kicker}</p>
+                <h3 class="mt-1 text-2xl font-analog-serif font-bold jt-strong">{step.title}</h3>
                 <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink" set:html={step.body} />
                 {step.chat.length > 0 && (
                   <div class="mt-5 space-y-3">
                     {step.chat.map((m) => (
                       <div class:list={['jt-msg', `jt-msg-${m.who}`]}>
-                        <span class="font-analog-mono text-[11px] uppercase tracking-widest jt-muted">{m.who === 'juno' ? 'Juno' : 'Student'}</span>
+                        <span class="text-xs font-semibold jt-muted">{m.who === 'juno' ? 'Juno' : 'Student'}</span>
                         <p class:list={['jt-bubble', m.who === 'juno' ? 'jt-bubble-juno' : 'jt-bubble-student', m.note && 'jt-bubble-note']} set:html={m.text} />
                         {m.tags && (
                           <p class="mt-1 flex flex-wrap gap-2">
@@ -278,119 +266,113 @@ const steps = [
           ))}
         </div>
       </div>
-      <p class="mt-4 mb-20 max-w-3xl text-sm jt-muted">
-        The story comes from a session on the JELAI demo server (15 November 2026). The tutor answers are real and are shortened with “…”. The order of the later code errors is simplified. The learner model shows what the rules of the configuration give for these events.
+      <p class="mt-4 mb-16 max-w-3xl text-sm jt-muted">
+        The session was recorded on the JELAI demo server on 15 November 2026. The tutor answers are real but shortened (marked with “…”), the first answer is paraphrased (in italics), and we simplified the order of the later code errors. The learner model shows the states that the rules of the configuration give for these events.
       </p>
     </section>
 
-    <!-- 03 HELP-SEEKING -->
-    <section class="max-w-6xl mx-auto px-6 py-20 jt-band" aria-labelledby="help-title">
-      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">03 // Help-seeking</p>
-      <h2 id="help-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">How a student asks matters.</h2>
+    <!-- HELP-SEEKING -->
+    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="help-title">
+      <h2 id="help-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Help-seeking: from executive to instrumental queries</h2>
       <blockquote class="mt-6 max-w-3xl jt-quote">
         Unproductive help-seeking with GenAI does not self-correct over time; without explicit intervention, use of AI tools tends toward dependence rather than learning.
-        <cite><a href="/reports/thesis/">From the propositions of the dissertation ↗</a></cite>
+        <cite><a href="/reports/thesis/">Proposition of the dissertation</a></cite>
       </blockquote>
-      <p class="mt-6 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        Educational research separates <strong class="jt-c-instrumental">instrumental</strong> help-seeking, which asks for understanding, from <strong class="jt-c-executive">executive</strong> help-seeking, which asks for the result. JELAI classifies every message, counts the streak, and applies the first teacher rule that fits.
+      <p class="mt-6 jt-prose">
+        In help-seeking research, <strong class="jt-c-instrumental">instrumental</strong> help-seeking aims to understand the problem, for example by asking for an explanation or a hint, while <strong class="jt-c-executive">executive</strong> help-seeking aims to obtain the result with minimal effort. JELAI classifies each message as instrumental, executive or other, counts the streak of messages with the same category, and applies the first teacher rule that matches.
       </p>
-      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        But to ask for the answer is not always a failure. In a study with 40 learners, novices who let the tutor write the code got scores similar to those of experienced coders. When the tasks became more difficult, however, they did not change their strategy. So the rules do not punish an executive request. They move the student, one step at a time, toward a better question. Try it: build a sequence of questions.
+      <p class="mt-4 jt-prose">
+        However, an executive query is not always a failure of self-regulation. In our study with 40 learners, novices who delegated code generation to the tutor achieved scores similar to those of more experienced participants, and the difference was not statistically significant. On the other hand, these novices did not change their strategy when the tasks became more complex. For that reason, the rules do not block executive queries; instead, each repeated request moves the student one step closer to a better question. The simulator below uses the rules of the demo configuration.
       </p>
 
       <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
         <div>
           <div class="flex flex-wrap gap-2" role="group" aria-label="Add a message">
-            <button type="button" class="jt-pick jt-pick-i" data-add="instrumental">+ Ask to understand</button>
-            <button type="button" class="jt-pick jt-pick-e" data-add="executive">+ Ask for the answer</button>
-            <button type="button" class="jt-pick" data-add="other">+ “Thanks!”</button>
+            <button type="button" class="jt-pick jt-pick-i" data-add="instrumental">+ Instrumental query</button>
+            <button type="button" class="jt-pick jt-pick-e" data-add="executive">+ Executive query</button>
+            <button type="button" class="jt-pick" data-add="other">+ Other (e.g., thanks)</button>
             <button type="button" class="jt-pick jt-pick-ghost" data-add="reset">Reset</button>
           </div>
           <svg id="jt-seq" class="mt-6" role="img" aria-label="Sequence of student messages with the rule that applies to each."></svg>
           <div class="mt-4 jt-ratio">
             <div class="jt-ratio-bar"><span id="jt-ratio-fill"></span><i style="left:60%"></i></div>
-            <p class="text-sm jt-muted mt-2" id="jt-ratio-text">Dashboard flag “Asks mostly for answers”: 6 or more questions, and 60 % or more of them executive.</p>
+            <p class="text-sm jt-muted mt-2" id="jt-ratio-text">The dashboard flags “Asks mostly for answers” at 6 or more questions with 60% or more executive.</p>
           </div>
         </div>
         <div class="jt-rule-card" aria-live="polite">
           <p class="jt-col-k" id="jt-rule-head">Rule that applies</p>
-          <h3 class="mt-2 text-2xl font-analog-serif font-bold jt-strong" id="jt-rule-name">Add a message →</h3>
+          <h3 class="mt-2 text-2xl font-analog-serif font-bold jt-strong" id="jt-rule-name">Add a message</h3>
           <p class="mt-1 font-analog-mono text-xs jt-muted" id="jt-rule-meta"></p>
-          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink" id="jt-rule-hint">Each rule adds one instruction to the tutor prompt for this answer. The rules are in <code>agent_config.yaml</code>, and a teacher can change them.</p>
+          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink" id="jt-rule-hint">Each rule adds one instruction to the tutor prompt for this answer. The rules are in <code>agent_config.yaml</code>, and the teacher can change them.</p>
         </div>
       </div>
 
       <div class="mt-16 grid lg:grid-cols-[1fr,1.15fr] gap-10 items-center">
         <div>
-          <h3 class="text-2xl md:text-3xl font-analog-serif font-bold jt-strong">The rule with evidence: praise the shift.</h3>
+          <h3 class="text-2xl font-analog-serif font-bold jt-strong">Positive reinforcement and persistence</h3>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            In the study, the tutor had one adaptive rule: <strong>Positive reinforcement</strong>. When a student changed from an executive to an instrumental question, the tutor said so: <em>“That’s a great way to formulate a question to understand the content.”</em>
+            In the study, the tutor had one adaptive rule, positive reinforcement: when a participant moved from an executive to an instrumental query, the tutor acknowledged it (e.g., <em>“That’s a great way to formulate a question to understand the content.”</em>). Of the 26 participants who made this shift, 10 of the 12 who received the reinforcement returned for the second session two weeks later (83.3%), compared to 6 of the 14 who did not (42.9%).
           </p>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            The praise did not change the scores or the type of questions. It changed who came back. Two weeks later, 83 % of the students with praise returned for the second session. Of the students who made the same shift without praise, 43 % returned.
+            The intervention did not change performance or the distribution of help-seeking intents, which suggests that its main effect was on persistence. Among the novices who delegated code, 16.7% of those without reinforcement returned, compared to 83.3% of those with reinforcement. Given the sample size, these results are exploratory.
           </p>
-          <p class="mt-3 text-sm jt-muted">For novices who delegated the code, the difference was larger: 17 % returned without praise, and 83 % with praise, the same rate as the experienced coders.</p>
         </div>
         <figure>
-          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. With praise: 10 of 12 students. Same shift without praise: 6 of 14 students."></svg>
-          <figcaption class="mt-2 text-xs font-analog-mono jt-muted">Students who made an executive-to-instrumental shift (N = 26). Source: Valle Torre et al., 2026, International Journal of Human-Computer Studies.</figcaption>
+          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. With reinforcement: 10 of 12 participants. Same shift without reinforcement: 6 of 14 participants."></svg>
+          <figcaption class="mt-2 text-sm jt-muted">Return rate for session 2 of the participants who made an executive-to-instrumental shift (N = 26). Data from Valle Torre et al. (2026), International Journal of Human-Computer Studies.</figcaption>
         </figure>
       </div>
 
       <div class="mt-16">
-        <h3 class="text-2xl md:text-3xl font-analog-serif font-bold jt-strong">And when the student does not ask?</h3>
-        <p class="mt-3 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-          Many students who need help do not ask for it. JELAI compares the notebook, the chat, and the report, and can send one of five nudges. It waits at least 120 seconds after an answer, and stops after two nudges without a reply.
+        <h3 class="text-2xl font-analog-serif font-bold jt-strong">Proactive support</h3>
+        <p class="mt-3 jt-prose">
+          Students who need help often do not ask for it, a behavior known as help avoidance. For that reason, JELAI compares the notebook, the chat and the report, and can send one of 5 types of nudges. To avoid interrupting the student, it waits at least 120 seconds after an answer, and it stops after 2 nudges without a reply.
         </p>
-        <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {[
-            ['Code → writing', 'Interesting output, but nothing about it in the report.', true],
-            ['Writing → code', 'A claim in the report that the code does not check yet.', false],
-            ['Stuck scaffold', 'Repeated errors and no question: a gentle, specific hint.', false],
-            ['Progress', 'The student solved a problem: a short acknowledgment.', false],
-            ['Idle check-in', 'No activity for a while: a suggestion for the next step.', false]
-          ].map(([k, v, used]) => (
-            <div class:list={['jt-nudge', used && 'is-used']}><strong>{k}</strong><p>{v}</p>{used && <span>used in the session above</span>}</div>
-          ))}
+        <div class="mt-5 overflow-x-auto">
+          <table class="jt-table">
+            <thead><tr><th>Nudge</th><th>Condition</th></tr></thead>
+            <tbody>
+              <tr><td>Code to writing</td><td>The code produced a relevant output, but the report does not mention it (used in the example session).</td></tr>
+              <tr><td>Writing to code</td><td>The report contains a claim that the code does not check yet.</td></tr>
+              <tr><td>Stuck scaffold</td><td>Repeated errors without a question; the tutor gives a short, specific hint.</td></tr>
+              <tr><td>Progress</td><td>The student solved a problem; the tutor acknowledges it briefly.</td></tr>
+              <tr><td>Idle check-in</td><td>No activity for some time; the tutor suggests the next step.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- 04 GUARDRAIL -->
-    <section class="max-w-6xl mx-auto px-6 py-20" aria-labelledby="guard-title">
+    <!-- GUARDRAIL -->
+    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="guard-title">
       <div class="grid md:grid-cols-[1fr,1.1fr] gap-12 items-center">
         <div>
-          <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">04 // The safety net</p>
-          <h2 id="guard-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">A safety net, not a wall.</h2>
+          <h2 id="guard-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limits on the solution</h2>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            A tutor that refuses all help does not teach either. For novices, it can be the reason to give up. So JELAI always gives the student something to work with: the next step, a small example, or a better question. Only the full solution stays back.
+            Our results suggest that blocking code generation completely may lead novices to abandon the task. For that reason, JELAI always gives the student something to work with, such as the next step, a small example or a better question, and only the full solution is withheld.
           </p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            The teaching happens in the layers above. A language model can still slip, so a guardrail checks every answer to an executive request and every report: no code block, and inline code of 20 characters or less. If an answer breaks the rule, the tutor rewrites it.
-          </p>
-          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            In a test with 10 rounds of the three “just give me the code” requests, <strong><span class="jt-big">0</span> of 30 answers</strong> gave the full solution.
+            Since an LLM can still produce a solution, a guardrail checks every answer to an executive query and every feedback on the report: code blocks are not allowed, and inline code is limited to 20 characters. If an answer violates these limits, the tutor rewrites it. In a test with 10 rounds of the three executive requests of the example session, none of the 30 answers contained the full solution.
           </p>
         </div>
         <svg id="jt-waffle" role="img" aria-label="30 answers in 10 rounds of three requests. None of them gave the solution."></svg>
       </div>
     </section>
 
-    <!-- 05 TEACHER -->
-    <section class="max-w-6xl mx-auto px-6 py-20 jt-band" aria-labelledby="teacher-title">
-      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">05 // The teacher</p>
-      <h2 id="teacher-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Teachers own the pedagogy.</h2>
-      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        The objectives, skills, categories, rules, and next steps are not hidden in a prompt. Teachers edit them on a settings page, and the next message uses the change. A teacher can even use other categories, for example the phases of self-regulated learning.
+    <!-- TEACHER -->
+    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="teacher-title">
+      <h2 id="teacher-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Teachers can edit the pedagogical rules</h2>
+      <p class="mt-4 jt-prose">
+        The learning objectives, skills, help-seeking categories, rules and next steps are stored in configuration files, which teachers edit on a settings page; the change applies from the next message. Teachers can also define other categories, for example the phases of self-regulated learning (SRL).
       </p>
 
       <div class="mt-10 grid md:grid-cols-2 gap-10 items-start">
         <div>
-          <h3 class="text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Change a rule. No restart.</h3>
+          <h3 class="text-2xl font-analog-serif font-bold jt-strong">Editing a rule</h3>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            A help assistant on the settings page answers questions about the configuration and proposes changes as a diff.
+            A help assistant on the settings page answers questions about the configuration and proposes changes as a diff. The example shows the rule for the third consecutive executive query in the demo configuration.
           </p>
-          <button type="button" class="jt-pick mt-5" id="jt-edit">Add a line to the hint →</button>
+          <button type="button" class="jt-pick mt-5" id="jt-edit">Add a line to the hint</button>
           <p class="mt-3 text-sm jt-muted" id="jt-edit-status">The rule for the third executive request, as it is in the demo.</p>
         </div>
         <pre class="jt-code jt-yaml"><code><span class="y-c"># agent_config.yaml · interventions.reactive.rules</span>
@@ -405,9 +387,9 @@ const steps = [
     <span class="y-s">Answer with one short question only.</span></span></code></pre>
       </div>
 
-      <h3 class="mt-16 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">The class, through the same lens.</h3>
-      <p class="mt-3 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        The dashboard shows each student with the same concepts: errors, help-seeking types, and writing. Its flags come from the learner model and the help-seeking rules. For example, “errors, but no questions” is help avoidance. The demo student is one row; the other eight are made-up students for the demo.
+      <h3 class="mt-16 text-2xl font-analog-serif font-bold jt-strong">Class overview</h3>
+      <p class="mt-3 jt-prose">
+        The teacher dashboard describes each student with the same concepts as the tutor: code errors, help-seeking types and writing activity. The flags come from the learner model and the help-seeking rules; for example, many errors without questions are flagged as possible help avoidance. In this chart, the demo student is one row, and the other 8 students are fictitious.
       </p>
       <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Sort the class">
         <button type="button" class="jt-pick is-on" data-sort="attention">Needs attention</button>
@@ -415,79 +397,71 @@ const steps = [
         <button type="button" class="jt-pick" data-sort="executive">Asks for answers</button>
         <button type="button" class="jt-pick" data-sort="report">Longest report</button>
       </div>
-      <p class="mt-4 text-xs font-analog-mono jt-muted md:hidden">Swipe the chart sideways to see all columns →</p>
+      <p class="mt-4 text-xs jt-muted md:hidden">Scroll the chart sideways to see all columns.</p>
       <div class="mt-3 md:mt-6 overflow-x-auto">
         <svg id="jt-class" role="img" aria-label="Class overview chart with nine students."></svg>
       </div>
 
       <div class="mt-12 grid lg:grid-cols-2 gap-6">
-        <a href="/assets/img/jelai-dashboard-class.jpg" target="_blank" rel="noopener noreferrer" class="jt-shot">
-          <img src="/assets/img/jelai-dashboard-class.jpg" alt="The real class overview of the teacher dashboard with nine demo students." loading="lazy" />
-          <span>The real dashboard: class overview ↗</span>
-        </a>
-        <a href="/assets/img/jelai-dashboard-story.jpg" target="_blank" rel="noopener noreferrer" class="jt-shot">
-          <img src="/assets/img/jelai-dashboard-story.jpg" alt="The real learning story of the demo student, with counters and a timeline." loading="lazy" />
-          <span>The real dashboard: one learning story ↗</span>
-        </a>
+        <figure>
+          <a href="/assets/img/jelai-dashboard-class.jpg" target="_blank" rel="noopener noreferrer" class="jt-shot">
+            <img src="/assets/img/jelai-dashboard-class.jpg" alt="The class overview of the teacher dashboard with nine demo students." loading="lazy" />
+          </a>
+          <figcaption class="mt-2 text-sm jt-muted">Teacher dashboard: class overview.</figcaption>
+        </figure>
+        <figure>
+          <a href="/assets/img/jelai-dashboard-story.jpg" target="_blank" rel="noopener noreferrer" class="jt-shot">
+            <img src="/assets/img/jelai-dashboard-story.jpg" alt="The learning story of the demo student, with counters and a timeline." loading="lazy" />
+          </a>
+          <figcaption class="mt-2 text-sm jt-muted">Teacher dashboard: learning story of one student.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- 06 FOUNDATION -->
-    <section class="max-w-6xl mx-auto px-6 py-20" aria-labelledby="research-title">
-      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">06 // The research behind it</p>
-      <h2 id="research-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">Built from studies with students.</h2>
-      <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed jt-ink">
-        The categories, the rules, and the learner states come from a PhD on learning processes, and from studies with students who used JELAI.
+    <!-- PUBLICATIONS -->
+    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="research-title">
+      <h2 id="research-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Related publications</h2>
+      <p class="mt-4 jt-prose">
+        The help-seeking categories, the rules and the learner states are based on the dissertation and on studies with learners who used JELAI.
       </p>
-      <div class="mt-8 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a class="jt-paper" href="/reports/thesis/"><span>Dissertation · 2026</span><strong>Sequences in Data to Represent Learning Processes</strong><em>Why the process matters more than the product.</em></a>
-        <a class="jt-paper" href="/assets/publications/ACM-SAC26-LLM.pdf" target="_blank" rel="noopener noreferrer"><span>SAC ’26</span><strong>LLM Chatbots in High School Programming: Exploring Behaviors and Interventions</strong><em>How students ask an LLM for help, and what changes it.</em></a>
-        <a class="jt-paper" href="https://www.sciencedirect.com/science/article/pii/S1071581926002557" target="_blank" rel="noopener noreferrer"><span>IJHCS · 2026</span><strong>Process Collapse or Compensatory Strategy? Profiling and Scaffolding Help-Seeking with an AI Tutor</strong><em>Delegation helps novices perform. Praise for a better question keeps them coming back.</em></a>
-        <a class="jt-paper" href="/assets/publications/Expert-preprint-2026.pdf" target="_blank" rel="noopener noreferrer"><span>Preprint · 2026</span><strong>What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks</strong><em>What good practice looks like in a notebook.</em></a>
-      </div>
+      <ul class="mt-6 jt-refs">
+        <li><a href="/reports/thesis/">Sequences in Data to Represent Learning Processes</a><span>Dissertation, Delft University of Technology, 2026.</span></li>
+        <li><a href="/assets/publications/ACM-SAC26-LLM.pdf" target="_blank" rel="noopener noreferrer">LLM Chatbots in High School Programming: Exploring Behaviors and Interventions</a><span>SAC ’26. Help-seeking of high school students with an LLM chatbot, and the effect of a teacher intervention.</span></li>
+        <li><a href="https://www.sciencedirect.com/science/article/pii/S1071581926002557" target="_blank" rel="noopener noreferrer">Process Collapse or Compensatory Strategy? Profiling and Scaffolding Help-Seeking with an AI Tutor</a><span>International Journal of Human-Computer Studies, 2026. Behavioral archetypes in AI-supported data science tasks, and the effect of positive reinforcement on persistence.</span></li>
+        <li><a href="/assets/publications/Expert-preprint-2026.pdf" target="_blank" rel="noopener noreferrer">What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks</a><span>Preprint, 2026. Problem-solving practices in data science notebooks.</span></li>
+      </ul>
     </section>
 
-    <!-- 07 DEPLOY -->
-    <section class="max-w-6xl mx-auto px-6 pb-20" aria-labelledby="deploy-title">
-      <div class="grid md:grid-cols-2 gap-12 items-start border-t-2 border-dashed pt-16" style="border-color: var(--line)">
+    <!-- DEPLOYMENT AND LIMITATIONS -->
+    <section class="max-w-6xl mx-auto px-6 pb-16" aria-labelledby="deploy-title">
+      <div class="grid md:grid-cols-2 gap-12 items-start border-t pt-14" style="border-color: var(--line)">
         <div>
-          <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">07 // In a classroom</p>
-          <h2 id="deploy-title" class="mt-3 text-4xl md:text-5xl font-analog-serif font-bold jt-strong">One script. Any LLM.</h2>
+          <h2 id="deploy-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Deployment</h2>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            The pedagogy does not depend on one model. All LLM requests go to one OpenAI-compatible API, so a school can use its own Ollama server or a provider with a free tier. One script installs JELAI on a new Ubuntu or Debian server.
+            JELAI sends all LLM requests to one OpenAI-compatible API. As a consequence, a school can use its own Ollama server or an external provider (e.g., Groq, Gemini, OpenRouter, Mistral), and the pedagogical configuration stays the same. One script installs JELAI on a new Ubuntu or Debian server.
           </p>
-          <div class="mt-6 flex flex-wrap gap-2">
-            {['Ollama', 'Open WebUI', 'OpenAI', 'Groq', 'Gemini', 'OpenRouter', 'Ollama Cloud', 'Mistral', 'custom'].map((p) => <span class="jt-chip jt-chip-lg">{p}</span>)}
-          </div>
         </div>
-        <div class="jt-term" aria-label="Install command">
-          <div class="jt-term-bar"><i></i><i></i><i></i><span>root@server</span></div>
-          <pre><code><span class="jt-prompt">$</span> <span data-type="curl -fsSL …/deploy/vm-setup.sh -o vm-setup.sh"></span>
-<span class="jt-prompt">$</span> <span data-type="LLM_PROVIDER=groq LLM_API_KEY=… bash vm-setup.sh"></span>
-<span class="jt-out"># Then open :8000 for JupyterHub
-# and :8004/teacher-view for the teacher pages.</span></code></pre>
-        </div>
+        <pre class="jt-term"><code><span class="jt-prompt">$</span> curl -fsSL …/deploy/vm-setup.sh -o vm-setup.sh
+<span class="jt-prompt">$</span> LLM_PROVIDER=groq LLM_API_KEY=… bash vm-setup.sh
+<span class="jt-out"># JupyterHub runs on port 8000,
+# the teacher pages on port 8004 (/teacher-view).</span></code></pre>
       </div>
-      <div class="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Honest limit</span><p>A free LLM tier is enough for a demo, not for a full class.</p></div>
-        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Honest limit</span><p>Each student gets a notebook container, so the server size sets the class size: about 5 to 6 students on 8 GB of RAM.</p></div>
-        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Open gap</span><p>Feedback on the report can still suggest a solution line. A check against the teacher’s answer sheet would close this gap.</p></div>
-        <div class="jt-limit"><span class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Next step</span><p>The research suggests to fade the help as the skills grow. The learner model has the skill data, but the help-seeking rules do not use it yet.</p></div>
-      </div>
+      <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limitations</h2>
+      <p class="mt-4 jt-prose">
+        First, a free LLM tier is sufficient for a demo, but not for a full class. Second, each student gets a notebook container, so the server size limits the class size, to about 5 to 6 students with 8 GB of RAM. Third, feedback on the report can still suggest a line of the solution; a check against the answer sheet of the teacher could address this. Finally, our results suggest that support should fade as the skills of the learner grow. The learner model already estimates these skills, but the help-seeking rules do not use them yet.
+      </p>
     </section>
 
-    <!-- END -->
+    <!-- CONCLUSION -->
     <section class="max-w-6xl mx-auto px-6 pb-24">
-      <div class="jt-end">
-        <h2 class="text-3xl md:text-4xl font-analog-serif font-bold">Not a better prompt. A better teacher behind the model.</h2>
-        <p class="mt-4 max-w-3xl font-analog-serif text-lg leading-relaxed opacity-90">
-          JELAI puts the course, the learner, and the teacher between the student and the language model. The model writes the words; the pedagogy decides what they should do: move the student from assisted work to independent work, without losing them on the way.
+      <div class="border-t pt-14" style="border-color: var(--line)">
+        <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Conclusion</h2>
+        <p class="mt-4 jt-prose">
+          In JELAI, the answer of the tutor depends on the task design, the learner model, help-seeking research and rules defined by the teacher, and the LLM generates the text within this frame. Our studies suggest that this kind of support can keep learners engaged; whether it also leads to independent mastery remains an open question for longitudinal research.
         </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer" class="jt-btn">JELAI on GitHub ↗</a>
-          <a href="/reports/jelai/" class="jt-btn jt-btn-ghost">The original JELAI paper →</a>
-          <a href="/publications" class="jt-btn jt-btn-ghost">All publications →</a>
-        </div>
+        <p class="mt-6 jt-prose">
+          The code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>. See also the <a class="jt-link" href="/reports/jelai/">report on the first version of JELAI</a> and the <a class="jt-link" href="/publications">list of publications</a>.
+        </p>
       </div>
     </section>
   </div>
@@ -537,20 +511,12 @@ const steps = [
   .jt code { font-family: "Courier New", Courier, monospace; font-size: 0.92em; }
   .jt-band { background: var(--jt-band); border-radius: 1.25rem; }
 
-  .jt-strike { position: relative; display: inline-block; }
-  .jt-strike::after {
-    content: ""; position: absolute; left: -2%; right: -2%; top: 55%; height: 0.08em;
-    background: var(--accent); transform: scaleX(0); transform-origin: left;
-    animation: jt-strike 0.8s 0.5s ease-out forwards;
-  }
-  @keyframes jt-strike { to { transform: scaleX(1); } }
 
   /* Hero stacks */
-  .jt-stack { border: 2px solid var(--ink-strong); background: var(--jt-card); padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; box-shadow: 6px 6px 0 0 var(--accent); }
+  .jt-stack { border: 2px solid var(--ink-strong); background: var(--jt-card); padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
   .jt-stack-plain { box-shadow: none; border-style: dashed; }
   .jt-stack-title { font-family: "Courier New", monospace; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 0.2rem; }
-  .jt-block { border: 1px solid var(--line); border-left: 4px solid var(--ink-muted); padding: 0.45rem 0.7rem; background: var(--page-bg); opacity: 0; transform: translateY(-10px); transition: opacity 0.35s, transform 0.35s; }
-  .jt-block.is-in { opacity: 1; transform: none; }
+  .jt-block { border: 1px solid var(--line); border-left: 4px solid var(--ink-muted); padding: 0.45rem 0.7rem; background: var(--page-bg); }
   .jt-block[data-c="course"] { border-left-color: var(--jt-course); }
   .jt-block[data-c="student"] { border-left-color: var(--jt-student); }
   .jt-block[data-c="teacher"] { border-left-color: var(--jt-teacher); }
@@ -586,7 +552,6 @@ const steps = [
   .jt-added { background: rgba(190, 242, 100, 0.15); }
 
   .jt-chip { display: inline-block; font-family: "Courier New", monospace; font-size: 0.72rem; line-height: 1; padding: 0.3rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); background: var(--jt-card); }
-  .jt-chip-lg { font-size: 0.8rem; padding: 0.4rem 0.7rem; }
   .jt-chip[data-c="instrumental"] { color: var(--jt-instrumental); border-color: currentColor; }
   .jt-chip[data-c="executive"] { color: var(--jt-executive); border-color: currentColor; }
   .jt-chip[data-c="Sent without a question"] { color: var(--jt-proactive); border-color: currentColor; }
@@ -595,7 +560,7 @@ const steps = [
   /* Scrollytelling */
   .jt-scrolly-grid { display: grid; grid-template-columns: 1fr; position: relative; }
   .jt-graphic { position: sticky; top: calc(var(--jt-hdr, 72px) + 0.5rem); z-index: 5; margin: 0; height: 44vh; }
-  .jt-graphic-inner { height: 100%; display: flex; flex-direction: column; gap: 0.5rem; background: var(--jt-card); border: 2px solid var(--ink-strong); padding: 0.75rem; box-shadow: 6px 6px 0 0 var(--ink-strong); }
+  .jt-graphic-inner { height: 100%; display: flex; flex-direction: column; gap: 0.5rem; background: var(--jt-card); border: 2px solid var(--ink-strong); padding: 0.75rem; }
   #jt-story { flex: 1; width: 100%; min-height: 0; }
   .jt-counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
   .jt-counters > div { border: 1px solid var(--line); padding: 0.3rem 0.5rem; display: flex; flex-direction: column; }
@@ -637,67 +602,45 @@ const steps = [
   .jt-pick-i { border-color: var(--jt-instrumental); color: var(--jt-instrumental); }
   .jt-pick-e { border-color: var(--jt-executive); color: var(--jt-executive); }
   .jt-pick-ghost { border-style: dashed; }
-  .jt-pick:focus-visible, .jt-btn:focus-visible, .jt-shot:focus-visible, .jt-paper:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .jt-pick:focus-visible, .jt-shot:focus-visible, .jt-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #jt-seq { width: 100%; height: auto; display: block; }
   .jt-ratio-bar { position: relative; height: 0.7rem; background: var(--jt-card); border: 1px solid var(--line); }
   .jt-ratio-bar span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--jt-executive); transition: width 0.4s; }
   .jt-ratio-bar i { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 2px; background: var(--ink-strong); }
-  .jt-rule-card { background: var(--jt-card); border: 2px solid var(--ink-strong); padding: 1.5rem; box-shadow: 6px 6px 0 0 var(--accent); min-height: 16rem; }
+  .jt-rule-card { background: var(--jt-card); border: 2px solid var(--ink-strong); padding: 1.5rem; min-height: 16rem; }
   .jt-quote { border-left: 4px solid var(--accent); padding: 0.4rem 0 0.4rem 1.2rem; font-family: "Segoe UI", Inter, sans-serif; font-size: 1.3rem; line-height: 1.5; font-style: italic; color: var(--ink-strong); }
   .jt-quote cite { display: block; margin-top: 0.6rem; font-style: normal; font-size: 0.85rem; font-family: "Courier New", monospace; color: var(--accent); }
-  .jt-nudge { background: var(--jt-card); border: 1px solid var(--line); padding: 0.9rem; }
-  .jt-nudge strong { color: var(--jt-proactive); font-family: "Courier New", monospace; font-size: 0.85rem; }
-  .jt-nudge p { margin-top: 0.35rem; font-size: 0.92rem; line-height: 1.4; color: var(--ink); }
-  .jt-nudge span { display: inline-block; margin-top: 0.5rem; font-family: "Courier New", monospace; font-size: 0.68rem; color: var(--jt-proactive); }
-  .jt-nudge.is-used { border: 2px solid var(--jt-proactive); }
 
-  .jt-big { color: var(--accent); }
   #jt-waffle, #jt-class { width: 100%; height: auto; display: block; }
   #jt-class { min-width: 820px; }
 
-  .jt-shot { display: block; border: 2px solid var(--ink-strong); background: var(--jt-card); transition: transform 0.25s; }
-  .jt-shot:hover { transform: translateY(-4px) rotate(-0.3deg); }
-  .jt-shot img { width: 100%; height: 15rem; object-fit: cover; object-position: top; display: block; border-bottom: 2px solid var(--ink-strong); }
-  .jt-shot span { display: block; padding: 0.6rem 0.9rem; font-family: "Courier New", monospace; font-size: 0.8rem; font-weight: 700; }
+  .jt-shot { display: block; border: 1px solid var(--line); background: var(--jt-card); }
+  .jt-shot img { width: 100%; height: 15rem; object-fit: cover; object-position: top; display: block; }
 
-  .jt-paper { display: flex; flex-direction: column; gap: 0.5rem; border: 2px solid var(--ink-strong); background: var(--jt-card); padding: 1.1rem; transition: transform 0.25s, box-shadow 0.25s; }
-  .jt-paper:hover { transform: translateY(-4px); box-shadow: 5px 5px 0 0 var(--accent); }
-  .jt-paper span { font-family: "Courier New", monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
-  .jt-paper strong { color: var(--ink-strong); line-height: 1.3; }
-  .jt-paper em { color: var(--ink-muted); font-size: 0.92rem; }
 
-  .jt-term { background: #1f1b18; color: #f5ede4; border-radius: 0.6rem; overflow: hidden; box-shadow: 8px 8px 0 0 var(--accent); }
-  .jt-term-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.8rem; background: #2d2722; font-family: "Courier New", monospace; font-size: 0.75rem; color: #a8a29e; }
-  .jt-term-bar i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #57534e; }
-  .jt-term-bar span { margin-left: 0.5rem; }
-  .jt-term pre { padding: 1rem 1.1rem 1.3rem; font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; min-height: 9rem; }
+  .jt-term { background: #1f1b18; color: #f5ede4; border-radius: 0.4rem; padding: 1rem 1.1rem; font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
   .jt-prompt { color: #fdba74; }
-  .jt-out { color: #bef264; opacity: 0; transition: opacity 0.6s; }
-  .jt-out.is-on { opacity: 1; }
+  .jt-out { color: #a8a29e; }
 
-  .jt-pilot { background: var(--jt-card); border: 1px solid var(--line); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
-  .jt-pilot > span { font-family: "Courier New", monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
-  .jt-pilot p, .jt-pilot li { font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
-  .jt-pilot code { margin-top: auto; font-family: "Courier New", monospace; font-size: 0.78rem; color: var(--ink-muted); border-top: 1px dashed var(--line); padding-top: 0.5rem; }
-  .jt-pilot-next { border: 2px solid var(--ink-strong); box-shadow: 6px 6px 0 var(--accent); }
-  .jt-pilot ol { display: grid; gap: 0.5rem; counter-reset: p; }
-  .jt-pilot strong { color: var(--ink-strong); }
   #jt-persist { width: 100%; height: auto; display: block; }
-  .jt-limit { border-top: 3px solid var(--ink-strong); padding-top: 0.8rem; }
-  .jt-limit p { margin-top: 0.4rem; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
 
-  .jt-end { background: var(--ink-strong); color: var(--page-bg); padding: 2.5rem; border-radius: 1.25rem; }
-  .jt-btn { display: inline-block; font-family: "Courier New", monospace; font-weight: 700; font-size: 0.85rem; padding: 0.7rem 1rem; background: var(--page-bg); color: var(--ink-strong); border: 2px solid var(--page-bg); }
-  .jt-btn-ghost { background: transparent; color: var(--page-bg); }
-  .jt-btn:hover { opacity: 0.85; }
+  .jt-prose { max-width: 48rem; font-family: "Segoe UI", Inter, sans-serif; font-size: 1.125rem; line-height: 1.7; color: var(--ink); }
+  .jt-list { max-width: 48rem; list-style: disc; padding-left: 1.3rem; display: grid; gap: 0.5rem; font-size: 1.08rem; line-height: 1.6; color: var(--ink); }
+  .jt-list strong, .jt-prose strong { color: var(--ink-strong); }
+  .jt-table { width: 100%; max-width: 56rem; border-collapse: collapse; font-size: 1rem; }
+  .jt-table th { text-align: left; font-size: 0.85rem; color: var(--ink-muted); font-weight: 600; border-bottom: 1px solid var(--ink-strong); padding: 0.5rem 1rem 0.5rem 0; }
+  .jt-table td { border-bottom: 1px solid var(--line); padding: 0.6rem 1rem 0.6rem 0; vertical-align: top; color: var(--ink); }
+  .jt-table td:first-child { font-weight: 600; white-space: nowrap; color: var(--ink-strong); }
+  .jt-refs { max-width: 52rem; display: grid; gap: 1.1rem; }
+  .jt-refs a, .jt-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .jt-refs a { font-weight: 600; }
+  .jt-refs span { display: block; margin-top: 0.2rem; color: var(--ink-muted); }
 
   .jt-dot-active { animation: jt-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes jt-pulse { 50% { transform: scale(1.35); } }
 
   @media (prefers-reduced-motion: reduce) {
     .jt *, .jt *::after { animation: none !important; transition: none !important; }
-    .jt-strike::after { transform: scaleX(1); }
-    .jt-block { opacity: 1; transform: none; }
   }
 </style>
 
@@ -717,15 +660,6 @@ const steps = [
   setHeader();
   window.addEventListener('resize', setHeader);
 
-  function typeInto(el: HTMLElement, text: string, speed = 18, done?: () => void) {
-    if (reduce) { el.textContent = text; done?.(); return; }
-    let i = 0;
-    const t = d3.interval(() => {
-      i += 1;
-      el.textContent = text.slice(0, i);
-      if (i >= text.length) { t.stop(); done?.(); }
-    }, speed);
-  }
   function onVisible(el: Element, fn: () => void, threshold = 0.4) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { fn(); io.disconnect(); } });
@@ -733,15 +667,6 @@ const steps = [
     io.observe(el);
   }
 
-  // ---------- HERO: the two context stacks fill in ----------
-  const stacks = document.querySelector('.jt-stacks');
-  if (stacks) onVisible(stacks, () => {
-    stacks.querySelectorAll<HTMLElement>('.jt-stack').forEach((stack, s) => {
-      stack.querySelectorAll<HTMLElement>('.jt-block').forEach((b, k) => {
-        d3.timeout(() => b.classList.add('is-in'), dur(300 + s * 500 + k * 170));
-      });
-    });
-  }, 0.15);
 
   // ---------- 02 SCROLLY: the learning story ----------
   type Ev = { step: number; lane: number; c: string; label: string };
@@ -910,12 +835,7 @@ const steps = [
     const t = totals(step);
     counterEls.forEach((el) => {
       const k = el.dataset.k as keyof typeof t;
-      const from = Number(el.textContent) || 0;
-      const to = t[k];
-      d3.select(el).transition().duration(dur(500)).tween('text', () => {
-        const ip = d3.interpolateRound(from, to);
-        return (u: number) => { el.textContent = String(ip(u)); };
-      });
+      el.textContent = String(t[k]);
     });
     const m = model[step];
     skillEls.forEach((el) => el.classList.toggle('is-on', m.skills.includes(el.dataset.skill || '')));
@@ -990,7 +910,7 @@ const steps = [
     const data = seq.map((m, i) => ({ ...m, i }));
     const g = seqG.selectAll<SVGGElement, (typeof data)[number]>('g.m').data(data, (d) => `${d.i}-${d.cat}-${d.streak}`)
       .join((enter) => {
-        const e = enter.append('g').attr('class', 'm').attr('opacity', 0);
+        const e = enter.append('g').attr('class', 'm').attr('opacity', 0).attr('transform', (d) => `translate(${30 + d.i * slot},0)`);
         e.append('circle').attr('cy', 50).attr('r', 15)
           .attr('fill', (d) => (d.cat === 'other' ? 'var(--jt-other)' : `var(--jt-${d.cat})`));
         e.append('text').attr('y', 50).attr('dy', '0.35em').attr('text-anchor', 'middle').attr('fill', 'var(--jt-card)')
@@ -1010,7 +930,7 @@ const steps = [
 
     const last = seq[seq.length - 1];
     if (!last) {
-      if (ruleName) ruleName.textContent = 'Add a message →';
+      if (ruleName) ruleName.textContent = 'Add a message';
       if (ruleMeta) ruleMeta.textContent = '';
       if (ruleHint) ruleHint.innerHTML = 'Each rule adds one instruction to the tutor prompt for this answer. The rules are in <code>agent_config.yaml</code>, and a teacher can change them.';
     } else {
@@ -1026,7 +946,7 @@ const steps = [
     const flagged = qs.length >= 6 && ratio >= 0.6;
     if (ratioText) ratioText.innerHTML = flagged
       ? `<strong style="color:var(--jt-executive)">Flag on the dashboard: “Asks mostly for answers”</strong> (${ex} of ${qs.length} questions executive).`
-      : `${ex} of ${qs.length} questions executive. The dashboard flags “Asks mostly for answers” at 6 or more questions and 60 % or more executive.`;
+      : `${ex} of ${qs.length} questions executive. The dashboard flags “Asks mostly for answers” at 6 or more questions with 60% or more executive.`;
   }
   document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((b) => b.addEventListener('click', () => addMsg(b.dataset.add || 'reset')));
   const seqEl = document.getElementById('jt-seq');
@@ -1071,19 +991,17 @@ const steps = [
     const narrow = perEl.clientWidth < 500;
     const PW = narrow ? 330 : 620, perRow = narrow ? 7 : 14, step = 40, pr = 14;
     const groups = [
-      { label: 'Shift, with praise', n: 12, k: 10, color: 'var(--jt-instrumental)' },
-      { label: 'Same shift, no praise', n: 14, k: 6, color: 'var(--jt-other)' }
+      { label: 'Shift, with reinforcement', n: 12, k: 10, color: 'var(--jt-instrumental)' },
+      { label: 'Same shift, no reinforcement', n: 14, k: 6, color: 'var(--jt-other)' }
     ];
     const per = d3.select<SVGSVGElement, unknown>('#jt-persist');
     let y = 22;
     const allDots: { x: number; y: number; on: boolean; color: string; j: number }[] = [];
-    const pctTexts: { el: d3.Selection<SVGTextElement, unknown, HTMLElement, any>; v: number }[] = [];
     groups.forEach((g) => {
       per.append('text').attr('x', 2).attr('y', y).attr('fill', 'var(--ink-strong)')
         .style('font-family', 'Courier New, monospace').style('font-size', '14px').style('font-weight', 700).text(g.label);
-      const t = per.append('text').attr('x', PW - 2).attr('y', y).attr('text-anchor', 'end').attr('fill', g.color)
-        .style('font-size', '22px').style('font-weight', 800).text('0 %');
-      pctTexts.push({ el: t, v: Math.round((g.k / g.n) * 1000) / 10 });
+      per.append('text').attr('x', PW - 2).attr('y', y).attr('text-anchor', 'end').attr('fill', g.color)
+        .style('font-size', '22px').style('font-weight', 800).text(`${(Math.round((g.k / g.n) * 1000) / 10).toFixed(1)}%`);
       const rows = Math.ceil(g.n / perRow);
       d3.range(g.n).forEach((j) => {
         allDots.push({ x: pr + 2 + (j % perRow) * step, y: y + 30 + Math.floor(j / perRow) * step, on: j < g.k, color: g.color, j });
@@ -1099,12 +1017,6 @@ const steps = [
     onVisible(perEl, () => {
       dots.transition().delay((d) => dur(d.j * 70)).duration(dur(300))
         .attr('opacity', 1).attr('fill', (d) => (d.on ? d.color : 'transparent'));
-      pctTexts.forEach(({ el, v }) => {
-        el.transition().duration(dur(1100)).tween('text', () => {
-          const i = d3.interpolateNumber(0, v);
-          return (t: number) => { el.text(`${i(t).toFixed(1)} %`); };
-        });
-      });
     });
   }
 
@@ -1203,15 +1115,4 @@ const steps = [
       : 'The rule for the third executive request, as it is in the demo.';
   });
 
-  // ---------- 07 TERMINAL ----------
-  const term = document.querySelector('.jt-term');
-  if (term) onVisible(term, () => {
-    const lines = term.querySelectorAll<HTMLElement>('[data-type]');
-    const out = term.querySelector<HTMLElement>('.jt-out');
-    const next = (k: number) => {
-      if (k >= lines.length) { out?.classList.add('is-on'); return; }
-      typeInto(lines[k], lines[k].dataset.type || '', 22, () => d3.timeout(() => next(k + 1), dur(350)));
-    };
-    next(0);
-  }, 0.5);
 </script>
