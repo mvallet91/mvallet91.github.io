@@ -9,12 +9,12 @@ export const publications = [
     cover: "/assets/img/ThesisCoverFront-web.jpg",
   },
   {
-    title: "Process Collapse or Compensatory Strategy? Profiling and Scaffolding Help-Seeking with an AI Tutor",
+    title: "Exploring process collapse and compensatory behavior: Profiling and scaffolding help-seeking with an AI tutor",
     authors: "Valle Torre, M., Weijers, R., Specht, M., & Oertel, C.",
-    year: 2026,
-    venue: "SSRN",
-    type: "Preprint",
-    doi: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6297817",
+    year: 2027,
+    venue: "IJHCS",
+    type: "Journal Article",
+    doi: "https://doi.org/10.1016/j.ijhcs.2026.103980",
     pdf: "/assets/publications/Collapse-2026.pdf",
   },
   {

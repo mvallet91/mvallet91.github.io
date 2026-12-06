@@ -282,7 +282,7 @@ const steps = [
         In help-seeking research, <strong class="jt-c-instrumental">instrumental</strong> help-seeking aims to understand the problem, for example by asking for an explanation or a hint, while <strong class="jt-c-executive">executive</strong> help-seeking aims to obtain the result with minimal effort. JELAI classifies each message as instrumental, executive or other, counts the streak of messages with the same category, and applies the first teacher rule that matches.
       </p>
       <p class="mt-4 jt-prose">
-        However, an executive query is not always a failure of self-regulation. In our study with 40 learners, novices who delegated code generation to the tutor achieved scores similar to those of more experienced participants, and the difference was not statistically significant. On the other hand, these novices did not change their strategy when the tasks became more complex. For that reason, the rules do not block executive queries; instead, each repeated request moves the student one step closer to a better question. The simulator below uses the rules of the demo configuration.
+        However, an executive query is not always a failure of self-regulation. In our study with 40 participants, a cluster analysis suggested two behavioral tendencies: a more Editor-oriented tendency, associated with active construction and self-correction, and a more Copier+Delay-oriented tendency, associated with greater reliance on AI-generated code. Participants with the Editor-oriented tendency reported more prior experience in Python and data analysis, but task-completion scores did not differ reliably between the two tendencies. These findings suggest that delegation may serve as a compensatory strategy for less experienced participants to complete the task. However, the partition was not stable under resampling, and the scores measure task performance, not conceptual learning; for that reason, the study does not establish whether delegation supports or undermines learning. In JELAI, the rules do not block executive queries; instead, each repeated request moves the student one step closer to a better question. The simulator below uses the rules of the demo configuration.
       </p>
 
       <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
@@ -311,15 +311,15 @@ const steps = [
         <div>
           <h3 class="text-2xl font-analog-serif font-bold jt-strong">Positive reinforcement and persistence</h3>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            In the study, the tutor had one adaptive rule, positive reinforcement: when a participant moved from an executive to an instrumental query, the tutor acknowledged it (e.g., <em>“That’s a great way to formulate a question to understand the content.”</em>). Of the 26 participants who made this shift, 10 of the 12 who received the reinforcement returned for the second session two weeks later (83.3%), compared to 6 of the 14 who did not (42.9%).
+            In the study, the tutor had one adaptive rule, positive reinforcement: when a real-time classifier labeled one question as executive and the next as instrumental, the tutor acknowledged the shift. Participants were randomly assigned to an intervention condition, in which this reinforcement could occur, or to a control condition. The return rate for the second session, two weeks later, was 70.0% in the intervention condition and 30.0% in the control condition (OR = 5.44, p = .026).
           </p>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            The intervention did not change performance or the distribution of help-seeking intents, which suggests that its main effect was on persistence. Among the novices who delegated code, 16.7% of those without reinforcement returned, compared to 83.3% of those with reinforcement. Given the sample size, these results are exploratory.
+            Among the participants for whom the trigger fired, 83.3% of those who received the reinforcement returned, compared to 42.9% of the control participants. However, this comparison was exploratory and not statistically significant, so the effect of receiving the reinforcement, and its mechanism, remain unconfirmed.
           </p>
         </div>
         <figure>
-          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. With reinforcement: 10 of 12 participants. Same shift without reinforcement: 6 of 14 participants."></svg>
-          <figcaption class="mt-2 text-sm jt-muted">Return rate for session 2 of the participants who made an executive-to-instrumental shift (N = 26). Data from Valle Torre et al. (2026), International Journal of Human-Computer Studies.</figcaption>
+          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. Intervention condition: 14 of 20 participants. Control condition: 6 of 20 participants."></svg>
+          <figcaption class="mt-2 text-sm jt-muted">Return rate for session 2 by condition (N = 40, random assignment). Data from Valle Torre et al. (2027), International Journal of Human-Computer Studies.</figcaption>
         </figure>
       </div>
 
@@ -349,7 +349,7 @@ const steps = [
         <div>
           <h2 id="guard-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limits on the solution</h2>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            Our results suggest that blocking code generation completely may lead novices to abandon the task. For that reason, JELAI always gives the student something to work with, such as the next step, a small example or a better question, and only the full solution is withheld.
+            Since delegation may help less experienced learners to complete the task, JELAI does not refuse all help. The tutor always gives the student something to work with, such as the next step, a small example or a better question, and only the full solution is withheld.
           </p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
             Since an LLM can still produce a solution, a guardrail checks every answer to an executive query and every feedback on the report: code blocks are not allowed, and inline code is limited to 20 characters. If an answer violates these limits, the tutor rewrites it. In a test with 10 rounds of the three executive requests of the example session, none of the 30 answers contained the full solution.
@@ -427,7 +427,7 @@ const steps = [
       <ul class="mt-6 jt-refs">
         <li><a href="/reports/thesis/">Sequences in Data to Represent Learning Processes</a><span>Dissertation, Delft University of Technology, 2026.</span></li>
         <li><a href="/assets/publications/ACM-SAC26-LLM.pdf" target="_blank" rel="noopener noreferrer">LLM Chatbots in High School Programming: Exploring Behaviors and Interventions</a><span>SAC ’26. Help-seeking of high school students with an LLM chatbot, and the effect of a teacher intervention.</span></li>
-        <li><a href="https://www.sciencedirect.com/science/article/pii/S1071581926002557" target="_blank" rel="noopener noreferrer">Process Collapse or Compensatory Strategy? Profiling and Scaffolding Help-Seeking with an AI Tutor</a><span>International Journal of Human-Computer Studies, 2026. Behavioral archetypes in AI-supported data science tasks, and the effect of positive reinforcement on persistence.</span></li>
+        <li><a href="https://doi.org/10.1016/j.ijhcs.2026.103980" target="_blank" rel="noopener noreferrer">Exploring process collapse and compensatory behavior: Profiling and scaffolding help-seeking with an AI tutor</a><span>International Journal of Human-Computer Studies, 219, 103980, 2027. Behavioral tendencies in AI-supported data science tasks, and the effect of positive reinforcement on persistence.</span></li>
         <li><a href="/assets/publications/Expert-preprint-2026.pdf" target="_blank" rel="noopener noreferrer">What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks</a><span>Preprint, 2026. Problem-solving practices in data science notebooks.</span></li>
       </ul>
     </section>
@@ -448,7 +448,7 @@ const steps = [
       </div>
       <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limitations</h2>
       <p class="mt-4 jt-prose">
-        First, a free LLM tier is sufficient for a demo, but not for a full class. Second, each student gets a notebook container, so the server size limits the class size, to about 5 to 6 students with 8 GB of RAM. Third, feedback on the report can still suggest a line of the solution; a check against the answer sheet of the teacher could address this. Finally, our results suggest that support should fade as the skills of the learner grow. The learner model already estimates these skills, but the help-seeking rules do not use them yet.
+        First, a free LLM tier is sufficient for a demo, but not for a full class. Second, each student gets a notebook container, so the server size limits the class size, to about 5 to 6 students with 8 GB of RAM. Third, feedback on the report can still suggest a line of the solution; a check against the answer sheet of the teacher could address this. Finally, the support does not fade as the skills of the learner grow. The learner model already estimates these skills, but the help-seeking rules do not use them yet.
       </p>
     </section>
 
@@ -457,7 +457,7 @@ const steps = [
       <div class="border-t pt-14" style="border-color: var(--line)">
         <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Conclusion</h2>
         <p class="mt-4 jt-prose">
-          In JELAI, the answer of the tutor depends on the task design, the learner model, help-seeking research and rules defined by the teacher, and the LLM generates the text within this frame. Our studies suggest that this kind of support can keep learners engaged; whether it also leads to independent mastery remains an open question for longitudinal research.
+          In JELAI, the answer of the tutor depends on the task design, the learner model, help-seeking research and rules defined by the teacher, and the LLM generates the text within this frame. In our study, random assignment to positive reinforcement was associated with a higher return rate; whether this kind of support also leads to independent mastery remains an open question for longitudinal research.
         </p>
         <p class="mt-6 jt-prose">
           The code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>. See also the <a class="jt-link" href="/reports/jelai/">report on the first version of JELAI</a> and the <a class="jt-link" href="/publications">list of publications</a>.
@@ -989,10 +989,10 @@ const steps = [
   const perEl = document.getElementById('jt-persist');
   if (perEl) {
     const narrow = perEl.clientWidth < 500;
-    const PW = narrow ? 330 : 620, perRow = narrow ? 7 : 14, step = 40, pr = 14;
+    const PW = narrow ? 410 : 620, perRow = 10, step = 40, pr = 14;
     const groups = [
-      { label: 'Shift, with reinforcement', n: 12, k: 10, color: 'var(--jt-instrumental)' },
-      { label: 'Same shift, no reinforcement', n: 14, k: 6, color: 'var(--jt-other)' }
+      { label: 'Intervention condition', n: 20, k: 14, color: 'var(--jt-instrumental)' },
+      { label: 'Control condition', n: 20, k: 6, color: 'var(--jt-other)' }
     ];
     const per = d3.select<SVGSVGElement, unknown>('#jt-persist');
     let y = 22;
