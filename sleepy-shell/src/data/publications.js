@@ -15,7 +15,8 @@ export const publications = [
     venue: "IJHCS",
     type: "Journal Article",
     doi: "https://doi.org/10.1016/j.ijhcs.2026.103980",
-    pdf: "/assets/publications/Collapse-2026.pdf",
+    pdf: "/assets/publications/IJHCS2027-HelpSeeking-AM.pdf",
+    pdfLabel: "Accepted manuscript",
   },
   {
     title: "What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks",

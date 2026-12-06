@@ -74,7 +74,7 @@ const years = Object.keys(pubsByYear).sort((a, b) => b - a);
                     )}
                     {pub.pdf && (
                       <a href={pub.pdf} target="_blank" rel="noopener noreferrer" class="hover:underline decoration-2 underline-offset-2 text-black dark:text-white font-bold">
-                        [PDF]
+                        [{pub.pdfLabel || 'PDF'}]
                       </a>
                     )}
                   </div>
