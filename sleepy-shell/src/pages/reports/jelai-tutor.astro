@@ -127,13 +127,28 @@ const steps = [
         JELAI: an AI tutor that keeps track of the learner
       </h1>
       <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        Every few months there is a new Socratic tutor: a big LLM, a system prompt that says “never give the answer, ask guiding questions”, and a chat box. It looks great in a demo. In a real course, it runs into two problems.
+        In 2025, every big AI lab shipped a study mode: Claude got Learning mode in April, ChatGPT got Study Mode in July, and Gemini got Guided Learning in August. Under the hood, they are the same thing: a general-purpose model, a Socratic system prompt and a chat box. The evidence at launch is usually a viral post from someone who learned about black holes in one evening and now says that education is solved. Nobody measured what that person can do a week later.
       </p>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the controlled studies say</h2>
+      <ul class="mt-4 jt-evidence">
+        <li>
+          <strong>Plain chat hurts, and students do not notice.</strong> About 1,000 high school math students practiced with plain GPT-4 or with a version that had prompts written with teachers. With plain GPT-4, practice scores went up 48%, and exam scores without the AI went down 17%. Those students also believed that they had learned more. That is the illusion of competence, measured. The teacher-designed version only brought the exam back to the level of the control group.
+          <span><a class="jt-link" href="https://doi.org/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">Bastani et al., PNAS, 2025</a></span>
+        </li>
+        <li>
+          <strong>The tutor that worked was built around one course.</strong> In Harvard physics, an AI tutor more than doubled the median learning gains of an active-learning class (194 students). The instructors structured the lessons, put the correct solutions in the prompt, and made the tutor reveal one step at a time in short answers. The course design did the work; the model wrote the text.
+          <span><a class="jt-link" href="https://doi.org/10.1038/s41598-025-97652-6" target="_blank" rel="noopener noreferrer">Kestin et al., Scientific Reports, 2025</a></span>
+        </li>
+        <li>
+          <strong>Told to tutor, the model still gives the answer.</strong> In math tutoring dialogues, ChatGPT revealed the solution 66% of the time and gave incorrect feedback 59% of the time.
+          <span><a class="jt-link" href="https://arxiv.org/abs/2305.14536" target="_blank" rel="noopener noreferrer">Macina et al., Findings of EMNLP, 2023</a></span>
+        </li>
+      </ul>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Why a bigger model does not fix this</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        The first is the illusion of competence. The student follows a smooth chain of guiding questions, answers each one, and leaves with the feeling of having understood. Nobody checks whether they can now do it alone. In our second pilot, a Socratic tutor that had the code and the task in its context still went in circles, and students gave up.
-      </p>
-      <p class="mt-4 max-w-3xl jt-prose">
-        The second holds for the biggest models too: an LLM is not made to track answers or to keep a model of the learner. It reads a transcript and writes the next message. It has no record of which objectives the student has met, which errors keep coming back, or how many times in a row the student asked for the code. A longer chat makes this worse, because the Socratic instruction is one paragraph at the top of a growing transcript.
+        An LLM is not made to track answers or to keep a model of the learner, and the next model will not be either. It reads a transcript and writes the next message. It has no record of which objectives the student has met, which errors keep coming back, or how many times in a row the student asked for the code. It does not see the notebook at all. A longer chat makes this worse, because the Socratic instruction is one paragraph at the top of a growing transcript, and the student can switch the mode off with one click anyway. Our own pilots showed the same: a Socratic tutor that had the code and the task in its context still went in circles, and students gave up.
       </p>
       <p class="mt-4 max-w-3xl jt-prose">
         So in JELAI, the LLM only writes the text. The tracking happens outside the model: the notebook logs every cell run and error, a classifier labels every message, a learner model keeps the state of each skill, and rules written by the teacher decide what kind of answer fits this moment. The LLM gets all of that as context for each answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
@@ -164,6 +179,23 @@ const steps = [
           What the model sees for one answer to the same message, with the same LLM on both sides. On the left, the usual Socratic setup; on the right, what JELAI puts together for the third “just give me the code” in a row.
         </figcaption>
       </figure>
+
+      <h2 class="mt-16 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Study modes and JELAI, side by side</h2>
+      <div class="mt-5 overflow-x-auto">
+        <table class="jt-table jt-compare">
+          <thead><tr><th></th><th>Study modes (ChatGPT, Gemini, Claude)</th><th>JELAI</th></tr></thead>
+          <tbody>
+            <tr><td>Knows the course</td><td data-label="Study modes">Only what the student pastes into the chat</td><td data-label="JELAI">Objectives, skills and next steps written by the teacher</td></tr>
+            <tr><td>Sees the work</td><td data-label="Study modes">Only the chat</td><td data-label="JELAI">Every cell run, error and report edit</td></tr>
+            <tr><td>Tracks the learner</td><td data-label="Study modes">A transcript</td><td data-label="JELAI">A learner model: skills, help-seeking streaks, metacognition, affect</td></tr>
+            <tr><td>Decides how to help</td><td data-label="Study modes">One prompt for every message</td><td data-label="JELAI">Teacher rules for each help-seeking type and streak</td></tr>
+            <tr><td>Holds back the solution</td><td data-label="Study modes">A prompt instruction, and the student can switch the mode off</td><td data-label="JELAI">A guardrail checks every answer to an executive question</td></tr>
+            <tr><td>Speaks up first</td><td data-label="Study modes">No, it waits for a message</td><td data-label="JELAI">Nudges when the student is stuck or avoids help</td></tr>
+            <tr><td>Teacher in the loop</td><td data-label="Study modes">No</td><td data-label="JELAI">Edits the rules; sees the class on a dashboard</td></tr>
+            <tr><td>Evidence</td><td data-label="Study modes">Launch posts and testimonials</td><td data-label="JELAI">Two pilots and one randomized study on persistence; learning gains not tested yet</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- COURSE -->
@@ -416,7 +448,7 @@ const steps = [
       <div class="border-t pt-14" style="border-color: var(--line)">
         <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Where this leaves us</h2>
         <p class="mt-4 jt-prose">
-          A tutor has to know the course, keep track of the student and know when to hold back. A bigger model does not give you any of that for free. In JELAI, the LLM writes the words, and the rest of the system decides what kind of answer fits. In <a class="jt-link" href="/reports/help-seeking/">our study</a>, positive reinforcement went together with more students coming back. Whether this kind of support turns into independent skill is the next question.
+          A tutor has to know the course, keep track of the student and know when to hold back. The study modes will get a better model every few months, and they will still not know the course, the notebook or the student. In JELAI, the LLM writes the words, and the rest of the system decides what kind of answer fits. In <a class="jt-link" href="/reports/help-seeking/">our study</a>, positive reinforcement went together with more students coming back. Whether this kind of support turns into independent skill is the next question.
         </p>
         <p class="mt-6 jt-prose">
           The code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>. See also the <a class="jt-link" href="/reports/jelai/">report on the first version of JELAI</a> and the <a class="jt-link" href="/publications">list of publications</a>.

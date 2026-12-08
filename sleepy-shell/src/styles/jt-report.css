@@ -202,3 +202,19 @@
 @media (prefers-reduced-motion: reduce) {
   .jt *, .jt *::after { animation: none !important; transition: none !important; }
 }
+
+.jt-evidence { display: grid; gap: 1.25rem; max-width: 48rem; }
+.jt-evidence li { border-left: 3px solid var(--jt-executive); padding: 0.2rem 0 0.2rem 1rem; font-size: 1.05rem; line-height: 1.65; color: var(--ink); }
+.jt-evidence strong { display: block; color: var(--ink-strong); font-size: 1.12rem; margin-bottom: 0.25rem; }
+.jt-evidence span { display: block; margin-top: 0.35rem; font-size: 0.85rem; }
+.jt-compare td:first-child { white-space: normal; min-width: 8rem; }
+.jt-compare td:nth-child(2) { color: var(--ink-muted); }
+.jt-compare td, .jt-compare th { min-width: 12rem; }
+.jt-compare th:first-child, .jt-compare td:first-child { min-width: 8rem; }
+@media (max-width: 640px) {
+  .jt-compare, .jt-compare tbody, .jt-compare tr, .jt-compare td { display: block; min-width: 0; }
+  .jt-compare thead { display: none; }
+  .jt-compare tr { border-bottom: 1px solid var(--line); padding: 0.75rem 0; }
+  .jt-compare td { border: 0; padding: 0.15rem 0; white-space: normal; }
+  .jt-compare td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--ink-strong); }
+}
