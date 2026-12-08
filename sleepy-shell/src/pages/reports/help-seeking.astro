@@ -2,9 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 
-const title = 'JELAI: An AI Tutor Grounded in Pedagogy | Manuel Valle Torre';
+const title = 'Process Collapse or Compensatory Behavior? Help-Seeking With an AI Tutor | Manuel Valle Torre';
 const description =
-  'An interactive report on JELAI, an AI tutor in Jupyter that uses learning objectives, a learner model, help-seeking research and teacher-defined rules.';
+  'An interactive report on our study of help-seeking with an AI tutor (International Journal of Human-Computer Studies, 2027), and on the JELAI tutor that came from it.';
 
 // What goes into one answer, for the third "just give me the code" message of the demo.
 const socratic = [
@@ -21,6 +21,32 @@ const jelai = [
   { k: 'Facts from the expert agent', v: 'Technical facts for this objective, with the solution code removed.', c: 'course' },
   { k: 'Conversation history', v: 'The earlier questions and answers.', c: 'student' },
   { k: 'Student message', v: '“Please, just write the full code for step 6.”', c: 'student' }
+];
+
+// HMM state occupancy of the reference model (full sample) and by behavioral tendency (Session 1).
+// Source: Valle Torre et al. (2027), Section 4.1.1 and Table 1.
+const states = [
+  { name: 'Tester+Reorganizer', all: 32.1, c0: 29.0, c1: 35.4, kind: 'code', d: 'Executions, errors and code reorganization' },
+  { name: 'Editor', all: 25.8, c0: 20.6, c1: 31.5, kind: 'code', d: 'Mostly code-editing events' },
+  { name: 'Copier+Delay', all: 16.4, c0: 22.6, c1: 9.6, kind: 'copy', d: 'Code pasted from the AI chat, longer intervals' },
+  { name: 'Debugger', all: 10.5, c0: 9.7, c1: 11.5, kind: 'code', d: 'Error-focused debugging events' },
+  { name: 'Tool-User+Delay', all: 5.1, c0: 6.0, c1: 4.1, kind: 'help', d: 'Tool-acquisition queries' },
+  { name: 'Delegator+Delay', all: 3.2, c0: 4.5, c1: 1.9, kind: 'help', d: 'Executive queries' },
+  { name: 'Responder+Chatter', all: 2.9, c0: 4.0, c1: 1.7, kind: 'help', d: 'Answers to the tutor and conversation' },
+  { name: 'Learner+Delay', all: 2.1, c0: 1.9, c1: 2.2, kind: 'help', d: 'Instrumental queries, longer intervals' },
+  { name: 'Researcher', all: 1.9, c0: 1.8, c1: 2.1, kind: 'help', d: 'Research-oriented events' }
+];
+const stateMax = 35;
+const byDiff = [...states].sort((a, b) => (b.c0 - b.c1) - (a.c0 - a.c1));
+// Session 1 outcomes and profile by tendency. Source: Valle Torre et al. (2027), Tables 3 and 4.
+const outcomes = [
+  ['Prior Python experience (1–5)', '1.95', '3.16', '< .001'],
+  ['Prior data analysis experience (1–5)', '1.50', '2.89', '< .001'],
+  ['Points (max. 42)', '25.5', '28.3', '.180'],
+  ['Completion rate', '59.8%', '62.7%', '.436'],
+  ['Time on task (min)', '179.1', '100.6', '.043'],
+  ['Messages', '70.1', '35.7', '.006'],
+  ['Returned for Session 2 (11/21 vs. 9/19)', '52.4%', '47.4%', '1.000']
 ];
 
 // Learning objectives and next steps of the demo task, as the teacher wrote them.
@@ -123,14 +149,163 @@ const steps = [
   <div class="jt">
     <!-- INTRODUCTION -->
     <section class="max-w-6xl mx-auto px-6 pt-14 pb-16">
-      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Report No. 004 // JELAI // 2026</p>
+      <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Report No. 004 // Help-seeking with GenAI // 2027</p>
       <h1 class="mt-4 text-4xl md:text-6xl font-analog-serif font-black tracking-tight leading-[1.02] jt-strong max-w-4xl">
-        JELAI: an AI tutor grounded in the course, the learner and help-seeking research
+        Process collapse or compensatory behavior? Help-seeking with an AI tutor
       </h1>
       <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        Many AI tutors in education consist of a general-purpose Large Language Model (LLM) with one system prompt, for example an instruction to act as a Socratic tutor and not to give the answer. Such a tutor can ask questions, but it has no information about the learning objectives, the skills of the task or the learner. In JELAI, the answer of the tutor depends on the task design, a learner model based on the activity of the student, help-seeking research and rules that the teacher can edit. Our aim is to support learners in the transition from assisted performance to independent work, while keeping them engaged.
+        Generative AI (GenAI) offers immediate support to learners, but it may also encourage metacognitive offloading, in which learners skip the diagnosis of their errors and go directly to a solution. However, the line between instrumental help-seeking (e.g., “How do I import a file?”) and executive help-seeking (e.g., “Give me the code to read the data”) is blurred when the explanation is a single line of code that is also the solution. In this study, 40 university students and professionals worked on data science tasks with JELAI, our AI tutor in Jupyter, and we analyzed their trace data with Hidden Markov Models (HMMs).
       </p>
+      <ul class="mt-6 jt-list">
+        <li><strong>RQ1:</strong> What behavioral patterns characterize student help-seeking in AI-supported data science tasks?</li>
+        <li><strong>RQ2:</strong> Do distinct behavioral tendencies emerge from these patterns, and how do their task-completion outcomes compare?</li>
+        <li><strong>RQ3:</strong> Is random assignment to adaptive metacognitive scaffolding associated with student persistence and engagement compared to unguided support?</li>
+      </ul>
+      <p class="mt-6 text-sm jt-muted max-w-3xl">
+        Valle Torre, M., Weijers, R., Specht, M., &amp; Oertel, C. (2027). Exploring process collapse and compensatory behavior: Profiling and scaffolding help-seeking with an AI tutor. <em>International Journal of Human-Computer Studies, 219</em>, 103980.
+        <a class="jt-link" href="https://doi.org/10.1016/j.ijhcs.2026.103980" target="_blank" rel="noopener noreferrer">Article</a> ·
+        <a class="jt-link" href="/assets/publications/IJHCS2027-HelpSeeking-AM.pdf" target="_blank" rel="noopener noreferrer">Accepted manuscript</a> ·
+        <a class="jt-link" href="https://doi.org/10.4121/E9E111AD-5476-4434-BFF0-BAF31567C4AF.V1" target="_blank" rel="noopener noreferrer">Data</a> ·
+        <a class="jt-link" href="https://github.com/mvallet91/ProcessCollapse" target="_blank" rel="noopener noreferrer">Code</a>
+      </p>
+    </section>
 
+    <!-- PILOTS -->
+    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="pilot-title">
+      <h2 id="pilot-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">From a Socratic prompt to JELAI</h2>
+      <div class="mt-5 grid lg:grid-cols-2 gap-x-12 gap-y-5">
+        <p class="jt-prose">
+          In the first two pilots, JELAI used a single Socratic tutor prompt on top of an open-source LLM. In Pilot 1, 18 high school students used the tutor (Llama 3.1 70B) during 12 weeks of introductory Python. Students frequently asked executive questions such as “fix this” or “what should I do?”, and this tendency changed only after an explicit intervention by the teacher. Additionally, since students lacked basic knowledge, their questions were often vague, and the answers were generic.
+        </p>
+        <p class="jt-prose">
+          In Pilot 2, 7 graduate students with little programming experience worked on data science tasks with a Socratic tutor (Gemma 2 27B) that also received the code, the errors and the task objectives. However, the question of the student was sometimes buried among error logs and chat history, which led the tutor in circles. As a consequence, participants became unmotivated and abandoned the tasks early.
+        </p>
+      </div>
+      <p class="mt-8 jt-prose">Based on these pilots, we made three changes to the design:</p>
+      <ul class="mt-3 jt-list">
+        <li><strong>Multi-agent architecture:</strong> an expert agent generates the technical content and a tutor agent writes the answer, so that each step receives only the information it needs.</li>
+        <li><strong>Task scaffolding:</strong> the tasks follow the Four-Component Instructional Design (4C/ID) model, so that the difficulty of the task does not drive the help-seeking behavior.</li>
+        <li><strong>Adaptive interventions:</strong> the system detects specific conditions (e.g., a shift in help-seeking type) and adapts the answer in real time.</li>
+      </ul>
+
+      <h3 class="mt-14 text-2xl font-analog-serif font-bold jt-strong">Study design</h3>
+      <p class="mt-3 jt-prose">
+        We recruited participants through open invitations at the university, and 40 of the 45 registered participants formed the analytic sample. Participation was voluntary and not part of a course. In Session 1, participants worked on Task 1 (species inventory) and Task 2 (physical characteristics), and in Session 2, about two weeks later, on Task 3 (geolocation analysis) and Task 4 (movement patterns); all tasks used a shark dataset and followed the 4C/ID model. The tutor used Gemma 3 (4B for the expert agent and 27B for the tutor agent). At registration, participants were randomly assigned to an intervention condition, in which the tutor could give positive reinforcement, or to a control condition.
+      </p>
+      <p class="mt-4 jt-prose">
+        For the analysis, we used the first continuous work sprint of each session (no gap longer than 30 minutes). We classified the messages with a five-class taxonomy (tool acquisition, instrumental, executive, response to the tutor, other) and trained one HMM on 11,925 trace events in 94 task sequences, with features for code actions, message intent, the source of pasted code and the time between events.
+      </p>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="rq1-title">
+      <h2 id="rq1-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">RQ1: An edit-and-test loop dominates</h2>
+      <div class="mt-6 grid lg:grid-cols-[1fr,1.2fr] gap-10 items-start">
+        <div>
+          <p class="jt-prose">
+            The HMM identified 9 latent behavioral states. The code-manipulation states (Editor, Tester+Reorganizer and Debugger) account for 68.4% of the activity, so the dominant mode of engagement was code manipulation, not conversation. Copying code from the AI chat accounts for a further 16.4%, which is consistent with the request code, paste, run pattern that we already noted in Pilot 1.
+          </p>
+          <p class="mt-4 jt-prose">
+            The labels describe the emission profiles of the reference model, not confirmed cognitive states. For example, the “Delay” in a label marks longer intervals between events, which may reflect thinking, but also reading instructions, a distraction or system latency. Additionally, the number of states is not uniquely identified across random initializations.
+          </p>
+        </div>
+        <figure>
+          <div class="jt-bars" role="img" aria-label="Occupancy of the 9 HMM states in the full sample.">
+            {states.map((st) => (
+              <div class="jt-bar-row">
+                <span class="jt-bar-name">{st.name}<small>{st.d}</small></span>
+                <span class="jt-bar-track"><span class="jt-bar" data-kind={st.kind} style={`width:${(st.all / stateMax) * 100}%`}></span></span>
+                <span class="jt-bar-val">{st.all.toFixed(1)}%</span>
+              </div>
+            ))}
+          </div>
+          <figcaption class="mt-3 text-sm jt-muted"><span class="jt-key" data-kind="code"></span>code manipulation <span class="jt-key" data-kind="copy"></span>copying from the AI chat <span class="jt-key" data-kind="help"></span>help-seeking and conversation. State occupancy, N = 40.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="rq2-title">
+      <h2 id="rq2-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">RQ2: Two tendencies with similar task completion</h2>
+      <div class="mt-6 grid lg:grid-cols-[1fr,1.2fr] gap-10 items-start">
+        <div>
+          <p class="jt-prose">
+            A cluster analysis of the help-seeking states suggested two behavioral tendencies: a Copier+Delay-oriented tendency (N = 21), with more code copied from the AI chat (22.6% vs. 9.6%), and an Editor-oriented tendency (N = 19), with more editing (31.5% vs. 20.6%) and testing (35.4% vs. 29.0%). Participants with the Editor-oriented tendency reported more prior experience in Python and in data analysis.
+          </p>
+          <p class="mt-4 jt-prose">
+            However, the partition was not stable: in a bootstrap with 500 resamples, 12 of the 40 participants changed cluster in more than 20% of the resamples. For that reason, we read the clusters as descriptive tendencies, not as learner types.
+          </p>
+        </div>
+        <figure>
+          <div class="jt-bars" role="img" aria-label="State occupancy in Session 1 for the two tendencies.">
+            {byDiff.map((st) => (
+              <div class="jt-db-row">
+                <span class="jt-bar-name">{st.name}</span>
+                <span class="jt-db-track">
+                  <span class="jt-db-line" style={`left:${(Math.min(st.c0, st.c1) / stateMax) * 100}%;width:${(Math.abs(st.c0 - st.c1) / stateMax) * 100}%`}></span>
+                  <span class="jt-db-dot jt-db-c0" style={`left:${(st.c0 / stateMax) * 100}%`} title={`Copier+Delay-oriented: ${st.c0}%`}></span>
+                  <span class="jt-db-dot jt-db-c1" style={`left:${(st.c1 / stateMax) * 100}%`} title={`Editor-oriented: ${st.c1}%`}></span>
+                </span>
+                <span class="jt-bar-val">{st.c0 - st.c1 > 0 ? '+' : ''}{(st.c0 - st.c1).toFixed(1)}</span>
+              </div>
+            ))}
+          </div>
+          <figcaption class="mt-3 text-sm jt-muted"><span class="jt-key jt-key-dot" data-kind="c0"></span>Copier+Delay-oriented <span class="jt-key jt-key-dot" data-kind="c1"></span>Editor-oriented. State occupancy in Session 1, sorted by the difference (percentage points).</figcaption>
+        </figure>
+      </div>
+      <div class="mt-10 grid lg:grid-cols-[1fr,1.2fr] gap-10 items-start">
+        <div>
+          <p class="jt-prose">
+            Total points did not differ significantly between the two tendencies, but an equivalence test (TOST, ±4-point margin) was inconclusive, so we cannot claim equivalent points. The completion rates met the ±10-percentage-point equivalence margin. Furthermore, the Copier+Delay-oriented tendency spent more time on the task and sent more messages, so the two tendencies did not reach similar scores through equally efficient means.
+          </p>
+          <p class="mt-4 jt-prose">
+            These findings suggest that delegation may serve as a compensatory strategy for less experienced participants to complete the task. However, the scores measure task output, not conceptual understanding, retention or transfer, so the study does not establish whether delegation supports or undermines learning.
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="jt-table jt-table-num">
+            <thead><tr><th>Measure</th><th>Copier+<wbr />Delay</th><th>Editor</th><th>p</th></tr></thead>
+            <tbody>
+              {outcomes.map(([k, a, b, p]) => <tr><td>{k}</td><td>{a}</td><td>{b}</td><td>{p}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="rq3-title">
+      <h2 id="rq3-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">RQ3: Reinforcement and return for Session 2</h2>
+      <div class="mt-6 grid lg:grid-cols-[1fr,1.15fr] gap-10 items-center">
+        <div>
+          <p class="font-analog-serif text-lg leading-relaxed jt-ink">
+            In the study, the tutor had one adaptive rule, positive reinforcement: when a real-time classifier labeled one question as executive and the next as instrumental, the tutor acknowledged the shift (e.g., <em>“That’s a great way to formulate a question to understand the content.”</em>). Participants were randomly assigned to an intervention condition, in which this reinforcement could occur, or to a control condition. Of the 20 participants in each condition, 14 in the intervention condition (70.0%) and 6 in the control condition (30.0%) returned for the second session two weeks later (OR = 5.44, 95% CI [1.41, 21.05], p = .026). Part of this difference may be due to chance imbalance between the conditions: among the participants for whom the trigger never fired, 4 of 8 in the intervention condition and 0 of 6 in the control condition returned.
+          </p>
+          <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
+            Among the participants for whom the trigger fired, 10 of the 12 who received the reinforcement returned (83.3%), compared to 6 of the 14 control participants (42.9%; OR = 6.67, p = .051). However, this comparison was exploratory, so the effect of receiving the reinforcement, and its mechanism, remain unconfirmed. Additionally, the intervention did not change the help-seeking strategy or the performance in the first session.
+          </p>
+        </div>
+        <figure>
+          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. Intervention condition: 14 of 20 participants. Control condition: 6 of 20 participants."></svg>
+          <figcaption class="mt-2 text-sm jt-muted">Return rate for session 2 by condition (N = 40, random assignment). Data from Valle Torre et al. (2027), International Journal of Human-Computer Studies.</figcaption>
+        </figure>
+      </div>
+
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 pb-16" aria-labelledby="study-lim-title">
+      <div class="border-t pt-14" style="border-color: var(--line)">
+        <h2 id="study-lim-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limitations of the study</h2>
+        <p class="mt-4 jt-prose">
+          First, the sample of 40 participants (20 returning for Session 2) is small for HMM modeling, clustering and group comparisons, and the pipeline involves several researcher degrees of freedom (e.g., emission model, reference seed, number of clusters). Second, the nine-state model is one plausible solution among several, and its Gaussian emissions do not fit the binary and categorical features. Third, the offline intent classifier reached F1 = 0.739, and the real-time trigger classifier labeled most executive messages as instrumental, so the reinforcement is best described as a response to what the trigger detected. Additionally, participation was voluntary, the intervention was a brief and conservative message, and we did not measure cognitive load directly. Finally, points and completion rate are performance measures, not measures of learning.
+        </p>
+      </div>
+    </section>
+
+    <!-- CURRENT TUTOR -->
+    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="tutor-title">
+      <h2 id="tutor-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">From the study to the current tutor</h2>
+      <p class="mt-4 jt-prose">
+        After the study, we continued the development of JELAI. In the current version, the answer of the tutor depends on the task design, a learner model based on the activity of the student, help-seeking rules and settings that the teacher can edit. The following sections show these parts with the demo task and one example session.
+      </p>
       <figure class="mt-12">
         <div class="grid md:grid-cols-[1fr,1.6fr] gap-6 items-start jt-stacks">
           <div class="jt-stack jt-stack-plain">
@@ -158,27 +333,8 @@ const steps = [
       </figure>
     </section>
 
-    <!-- PILOTS -->
-    <section class="max-w-6xl mx-auto px-6 pb-20" aria-labelledby="pilot-title">
-      <h2 id="pilot-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">We started with a Socratic prompt</h2>
-      <div class="mt-5 grid lg:grid-cols-2 gap-x-12 gap-y-5">
-        <p class="jt-prose">
-          In the first two pilots, JELAI used a single Socratic tutor prompt on top of an open-source LLM. In Pilot 1, 18 high school students used the tutor (Llama 3.1 70B) during 12 weeks of introductory Python. Students frequently asked executive questions such as “fix this” or “what should I do?”, and this tendency changed only after an explicit intervention by the teacher. Additionally, since students lacked basic knowledge, their questions were often vague, and the answers were generic.
-        </p>
-        <p class="jt-prose">
-          In Pilot 2, 7 graduate students with little programming experience worked on data science tasks with a Socratic tutor (Gemma 2 27B) that also received the code, the errors and the task objectives. However, the question of the student was sometimes buried among error logs and chat history, which led the tutor in circles. As a consequence, participants became unmotivated and abandoned the tasks early.
-        </p>
-      </div>
-      <p class="mt-8 jt-prose">Based on these pilots, we made three changes to the design:</p>
-      <ul class="mt-3 jt-list">
-        <li><strong>Multi-agent architecture:</strong> an expert agent generates the technical content and a tutor agent writes the answer, so that each step receives only the information it needs.</li>
-        <li><strong>Task scaffolding:</strong> the tasks follow the Four-Component Instructional Design (4C/ID) model, so that the difficulty of the task does not drive the help-seeking behavior.</li>
-        <li><strong>Adaptive interventions:</strong> the system detects specific conditions (e.g., a shift in help-seeking type) and adapts the answer in real time.</li>
-      </ul>
-    </section>
-
     <!-- COURSE -->
-    <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="course-title">
+    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="course-title">
       <h2 id="course-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">The course defines the frame of each answer</h2>
       <p class="mt-4 jt-prose">
         The tasks follow the 4C/ID model, which structures learning around whole tasks with decreasing support. In the notebooks, code skeletons reduce the load of routine syntax recall, and short conceptual explanations support the construction of mental models. This design aims to keep help-seeking on specific sub-problems instead of the full task, although we did not test this effect in our study. For each task, the teacher writes three short files with the learning objectives, the skills and the next steps, and JELAI uses them in every answer. The example below is Task 1 (species inventory), the first of the four shark data tasks that we used in our studies.
@@ -273,7 +429,7 @@ const steps = [
 
     <!-- HELP-SEEKING -->
     <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="help-title">
-      <h2 id="help-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Help-seeking: from executive to instrumental queries</h2>
+      <h2 id="help-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Help-seeking rules</h2>
       <blockquote class="mt-6 max-w-3xl jt-quote">
         Unproductive help-seeking with GenAI does not self-correct over time; without explicit intervention, use of AI tools tends toward dependence rather than learning.
         <cite><a href="/reports/thesis/">Proposition of the dissertation</a></cite>
@@ -282,7 +438,7 @@ const steps = [
         In help-seeking research, <strong class="jt-c-instrumental">instrumental</strong> help-seeking aims to understand the problem, for example by asking for an explanation or a hint, while <strong class="jt-c-executive">executive</strong> help-seeking aims to obtain the result with minimal effort. JELAI classifies each message as instrumental, executive or other, counts the streak of messages with the same category, and applies the first teacher rule that matches.
       </p>
       <p class="mt-4 jt-prose">
-        However, an executive query is not always a failure of self-regulation. In our study with 40 participants, a cluster analysis suggested two behavioral tendencies: a more Editor-oriented tendency, associated with active construction and self-correction, and a more Copier+Delay-oriented tendency, associated with greater reliance on AI-generated code. Participants with the Editor-oriented tendency reported more prior experience in Python and data analysis, but task-completion scores did not differ reliably between the two tendencies. These findings suggest that delegation may serve as a compensatory strategy for less experienced participants to complete the task. However, the partition was not stable under resampling, and the scores measure task performance, not conceptual learning; for that reason, the study does not establish whether delegation supports or undermines learning. In JELAI, the rules do not block executive queries; instead, each repeated request moves the student one step closer to a better question. The simulator below uses the rules of the demo configuration.
+        Since the study suggests that delegation may be a compensatory strategy for less experienced learners, the rules do not block executive queries; instead, each repeated request moves the student one step closer to a better question. Additionally, the positive reinforcement that we tested in the study is one of the rules. The simulator below uses the rules of the demo configuration.
       </p>
 
       <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
@@ -305,22 +461,6 @@ const steps = [
           <p class="mt-1 font-analog-mono text-xs jt-muted" id="jt-rule-meta"></p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink" id="jt-rule-hint">Each rule adds one instruction to the tutor prompt for this answer. The rules are in <code>agent_config.yaml</code>, and the teacher can change them.</p>
         </div>
-      </div>
-
-      <div class="mt-16 grid lg:grid-cols-[1fr,1.15fr] gap-10 items-center">
-        <div>
-          <h3 class="text-2xl font-analog-serif font-bold jt-strong">Positive reinforcement and persistence</h3>
-          <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            In the study, the tutor had one adaptive rule, positive reinforcement: when a real-time classifier labeled one question as executive and the next as instrumental, the tutor acknowledged the shift (e.g., <em>“That’s a great way to formulate a question to understand the content.”</em>). Participants were randomly assigned to an intervention condition, in which this reinforcement could occur, or to a control condition. Of the 20 participants in each condition, 14 in the intervention condition (70.0%) and 6 in the control condition (30.0%) returned for the second session two weeks later (OR = 5.44, 95% CI [1.41, 21.05], p = .026). Part of this difference may be due to chance imbalance between the conditions: among the participants for whom the trigger never fired, 4 of 8 in the intervention condition and 0 of 6 in the control condition returned.
-          </p>
-          <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            Among the participants for whom the trigger fired, 10 of the 12 who received the reinforcement returned (83.3%), compared to 6 of the 14 control participants (42.9%; OR = 6.67, p = .051). However, this comparison was exploratory, so the effect of receiving the reinforcement, and its mechanism, remain unconfirmed. Additionally, the intervention did not change the help-seeking strategy or the performance in the first session.
-          </p>
-        </div>
-        <figure>
-          <svg id="jt-persist" role="img" aria-label="Return rate for the second session. Intervention condition: 14 of 20 participants. Control condition: 6 of 20 participants."></svg>
-          <figcaption class="mt-2 text-sm jt-muted">Return rate for session 2 by condition (N = 40, random assignment). Data from Valle Torre et al. (2027), International Journal of Human-Computer Studies.</figcaption>
-        </figure>
       </div>
 
       <div class="mt-16">
@@ -418,20 +558,6 @@ const steps = [
       </div>
     </section>
 
-    <!-- PUBLICATIONS -->
-    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="research-title">
-      <h2 id="research-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Related publications</h2>
-      <p class="mt-4 jt-prose">
-        The help-seeking categories, the rules and the learner states are based on the dissertation and on studies with learners who used JELAI.
-      </p>
-      <ul class="mt-6 jt-refs">
-        <li><a href="/reports/thesis/">Sequences in Data to Represent Learning Processes</a><span>Dissertation, Delft University of Technology, 2026.</span></li>
-        <li><a href="/assets/publications/ACM-SAC26-LLM.pdf" target="_blank" rel="noopener noreferrer">LLM Chatbots in High School Programming: Exploring Behaviors and Interventions</a><span>SAC ’26. Help-seeking of high school students with an LLM chatbot, and the effect of a teacher intervention.</span></li>
-        <li><a href="https://doi.org/10.1016/j.ijhcs.2026.103980" target="_blank" rel="noopener noreferrer">Exploring process collapse and compensatory behavior: Profiling and scaffolding help-seeking with an AI tutor</a><span>International Journal of Human-Computer Studies, 219, 103980, 2027. Behavioral tendencies in AI-supported data science tasks, and the effect of positive reinforcement on persistence.</span></li>
-        <li><a href="/assets/publications/Expert-preprint-2026.pdf" target="_blank" rel="noopener noreferrer">What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks</a><span>Preprint, 2026. Problem-solving practices in data science notebooks.</span></li>
-      </ul>
-    </section>
-
     <!-- DEPLOYMENT AND LIMITATIONS -->
     <section class="max-w-6xl mx-auto px-6 pb-16" aria-labelledby="deploy-title">
       <div class="grid md:grid-cols-2 gap-12 items-start border-t pt-14" style="border-color: var(--line)">
@@ -446,24 +572,39 @@ const steps = [
 <span class="jt-out"># JupyterHub runs on port 8000,
 # the teacher pages on port 8004 (/teacher-view).</span></code></pre>
       </div>
-      <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limitations</h2>
+      <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limitations of the current tutor</h2>
       <p class="mt-4 jt-prose">
         First, a free LLM tier is sufficient for a demo, but not for a full class. Second, each student gets a notebook container, so the server size limits the class size, to about 5 to 6 students with 8 GB of RAM. Third, feedback on the report can still suggest a line of the solution; a check against the answer sheet of the teacher could address this. Finally, the support does not fade as the skills of the learner grow. The learner model already estimates these skills, but the help-seeking rules do not use them yet.
       </p>
     </section>
 
     <!-- CONCLUSION -->
-    <section class="max-w-6xl mx-auto px-6 pb-24">
+    <section class="max-w-6xl mx-auto px-6 pb-4">
       <div class="border-t pt-14" style="border-color: var(--line)">
         <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Conclusion</h2>
         <p class="mt-4 jt-prose">
-          In JELAI, the answer of the tutor depends on the task design, the learner model, help-seeking research and rules defined by the teacher, and the LLM generates the text within this frame. In our study, random assignment to positive reinforcement was associated with a higher return rate; whether this kind of support also leads to independent mastery remains an open question for longitudinal research.
+          In open-ended programming tasks with an AI tutor, a rapid edit-and-test loop was the default mode of engagement. Within this loop, a Copier+Delay-oriented tendency and an Editor-oriented tendency reached broadly similar completion rates, and random assignment to positive reinforcement was associated with a higher return for Session 2. However, task completion is not the same as learning, and our data cannot show whether delegation supports or undermines conceptual mastery over time.
         </p>
-        <p class="mt-6 jt-prose">
-          The code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>. See also the <a class="jt-link" href="/reports/jelai/">report on the first version of JELAI</a> and the <a class="jt-link" href="/publications">list of publications</a>.
+        <p class="mt-4 jt-prose">
+          For that reason, we do not conclude that AI-enabled delegation should be encouraged or discouraged. The open question is how to design systems that recognize where a learner is between compensatory use and independent mastery, and respond accordingly. The current version of JELAI is our tool to study this question, and its code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>.
         </p>
       </div>
     </section>
+
+    <!-- PUBLICATIONS -->
+    <section class="max-w-6xl mx-auto px-6 pb-24" aria-labelledby="research-title">
+      <h2 id="research-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Related publications</h2>
+      <p class="mt-4 jt-prose">
+        The study is part of the dissertation, which also covers the analysis of learning sequences and the first version of JELAI.
+      </p>
+      <ul class="mt-6 jt-refs">
+        <li><a href="/reports/thesis/">Sequences in Data to Represent Learning Processes</a><span>Dissertation, Delft University of Technology, 2026.</span></li>
+        <li><a href="/assets/publications/ACM-SAC26-LLM.pdf" target="_blank" rel="noopener noreferrer">LLM Chatbots in High School Programming: Exploring Behaviors and Interventions</a><span>SAC ’26. Help-seeking of high school students with an LLM chatbot, and the effect of a teacher intervention.</span></li>
+        <li><a href="https://doi.org/10.1016/j.ijhcs.2026.103980" target="_blank" rel="noopener noreferrer">Exploring process collapse and compensatory behavior: Profiling and scaffolding help-seeking with an AI tutor</a><span>International Journal of Human-Computer Studies, 219, 103980, 2027. Behavioral tendencies in AI-supported data science tasks, and the effect of positive reinforcement on persistence.</span></li>
+        <li><a href="/assets/publications/Expert-preprint-2026.pdf" target="_blank" rel="noopener noreferrer">What makes an Expert? Comparing Problem-solving Practices in Data Science Notebooks</a><span>Preprint, 2026. Problem-solving practices in data science notebooks.</span></li>
+      </ul>
+    </section>
+
   </div>
 </Layout>
 
@@ -624,6 +765,35 @@ const steps = [
 
   #jt-persist { width: 100%; height: auto; display: block; }
 
+  .jt-bars { display: grid; gap: 0.55rem; }
+  .jt-bar-row, .jt-db-row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 3.6rem; gap: 0.75rem; align-items: center; }
+  .jt-bar-name { font-size: 0.92rem; font-weight: 600; color: var(--ink-strong); line-height: 1.25; }
+  .jt-bar-name small { display: block; font-weight: 400; font-size: 0.78rem; color: var(--ink-muted); }
+  .jt-bar-track, .jt-db-track { position: relative; height: 1rem; }
+  .jt-bar-track { background: color-mix(in srgb, var(--line) 45%, transparent); }
+  .jt-bar { position: absolute; inset: 0 auto 0 0; }
+  .jt-bar[data-kind="code"], .jt-key[data-kind="code"] { background: var(--jt-course); }
+  .jt-bar[data-kind="copy"], .jt-key[data-kind="copy"] { background: var(--jt-executive); }
+  .jt-bar[data-kind="help"], .jt-key[data-kind="help"] { background: var(--jt-other); }
+  .jt-bar-val { font-size: 0.88rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+  .jt-db-track { border-bottom: 1px dashed var(--line); height: 1.2rem; }
+  .jt-db-line { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--ink-muted); }
+  .jt-db-dot { position: absolute; top: 50%; width: 0.85rem; height: 0.85rem; margin: -0.425rem 0 0 -0.425rem; border-radius: 50%; }
+  .jt-db-c0, .jt-key[data-kind="c0"] { background: var(--jt-executive); }
+  .jt-db-c1, .jt-key[data-kind="c1"] { background: var(--jt-course); }
+  .jt-key { display: inline-block; width: 0.8rem; height: 0.8rem; margin: 0 0.3rem 0 0.6rem; vertical-align: -0.1rem; }
+  .jt-key:first-child { margin-left: 0; }
+  .jt-key-dot { border-radius: 50%; }
+  .jt-table-num td:not(:first-child), .jt-table-num th:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .jt-table.jt-table-num td:first-child { white-space: normal; }
+  .jt-table-num td:last-child, .jt-table-num th:last-child { padding-right: 0; }
+  @media (max-width: 640px) {
+    .jt-bar-row, .jt-db-row { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 3.2rem; gap: 0.5rem; }
+    .jt-bar-name small { display: none; }
+    .jt-table-num { font-size: 0.85rem; }
+    .jt-table-num td, .jt-table-num th { padding-right: 0.4rem; }
+    .jt-table.jt-table-num th { white-space: normal; }
+  }
   .jt-prose { max-width: 48rem; font-family: "Segoe UI", Inter, sans-serif; font-size: 1.125rem; line-height: 1.7; color: var(--ink); }
   .jt-list { max-width: 48rem; list-style: disc; padding-left: 1.3rem; display: grid; gap: 0.5rem; font-size: 1.08rem; line-height: 1.6; color: var(--ink); }
   .jt-list strong, .jt-prose strong { color: var(--ink-strong); }
