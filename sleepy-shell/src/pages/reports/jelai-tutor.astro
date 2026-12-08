@@ -3,9 +3,9 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import '../../styles/jt-report.css';
 
-const title = 'JELAI: An AI Tutor Grounded in Pedagogy | Manuel Valle Torre';
+const title = 'JELAI: An AI Tutor That Keeps Track of the Learner | Manuel Valle Torre';
 const description =
-  'How learning objectives, a learner model, help-seeking research and teacher-defined rules shape the answers of the JELAI tutor, with one example session.';
+  'Why a Socratic system prompt is not enough for an AI tutor, and how JELAI keeps track of the course, the learner and their help-seeking instead.';
 
 // What goes into one answer, for the third "just give me the code" message of the demo.
 const socratic = [
@@ -124,10 +124,19 @@ const steps = [
     <section class="max-w-6xl mx-auto px-6 pt-14 pb-16">
       <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Report No. 005 // JELAI // 2027</p>
       <h1 class="mt-4 text-4xl md:text-6xl font-analog-serif font-black tracking-tight leading-[1.02] jt-strong max-w-4xl">
-        JELAI: an AI tutor grounded in the course, the learner and help-seeking research
+        JELAI: an AI tutor that keeps track of the learner
       </h1>
       <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        Many AI tutors in education consist of a general-purpose Large Language Model (LLM) with one system prompt, for example an instruction to act as a Socratic tutor and not to give the answer. Such a tutor can ask questions, but it has no information about the learning objectives, the skills of the task or the learner. In JELAI, the answer of the tutor depends on the task design, a learner model based on the activity of the student, help-seeking research and rules that the teacher can edit. Our aim is to support learners in the transition from assisted performance to independent work, while keeping them engaged. JELAI grew from two pilots and a study of help-seeking with an AI tutor, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
+        Every few months there is a new Socratic tutor: a big LLM, a system prompt that says “never give the answer, ask guiding questions”, and a chat box. It looks great in a demo. In a real course, it runs into two problems.
+      </p>
+      <p class="mt-4 max-w-3xl jt-prose">
+        The first is the illusion of competence. The student follows a smooth chain of guiding questions, answers each one, and leaves with the feeling of having understood. Nobody checks whether they can now do it alone. In our second pilot, a Socratic tutor that had the code and the task in its context still went in circles, and students gave up.
+      </p>
+      <p class="mt-4 max-w-3xl jt-prose">
+        The second holds for the biggest models too: an LLM is not made to track answers or to keep a model of the learner. It reads a transcript and writes the next message. It has no record of which objectives the student has met, which errors keep coming back, or how many times in a row the student asked for the code. A longer chat makes this worse, because the Socratic instruction is one paragraph at the top of a growing transcript.
+      </p>
+      <p class="mt-4 max-w-3xl jt-prose">
+        So in JELAI, the LLM only writes the text. The tracking happens outside the model: the notebook logs every cell run and error, a classifier labels every message, a learner model keeps the state of each skill, and rules written by the teacher decide what kind of answer fits this moment. The LLM gets all of that as context for each answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
       </p>
 
       <figure class="mt-12">
@@ -137,7 +146,7 @@ const steps = [
             {socratic.map((b) => (
               <div class="jt-block"><span>{b.k}</span><p>{b.v}</p></div>
             ))}
-            <p class="jt-stack-foot">This tutor can ask a question, but it has no information to decide which question helps this student with this objective.</p>
+            <p class="jt-stack-foot">This tutor can ask a question. It has no way to know which question helps this student, at this step, after these errors.</p>
           </div>
           <div class="jt-stack">
             <p class="jt-stack-title jt-accent">JELAI</p>
@@ -152,16 +161,16 @@ const steps = [
           </div>
         </div>
         <figcaption class="mt-4 max-w-3xl text-sm jt-muted">
-          Context of one answer to the same message. Both tutors can use the same LLM; the difference is the information that the model receives for each answer. The Socratic prompt is an illustration of the common approach.
+          What the model sees for one answer to the same message, with the same LLM on both sides. On the left, the usual Socratic setup; on the right, what JELAI puts together for the third “just give me the code” in a row.
         </figcaption>
       </figure>
     </section>
 
     <!-- COURSE -->
     <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="course-title">
-      <h2 id="course-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">The course defines the frame of each answer</h2>
+      <h2 id="course-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">The course sets the frame</h2>
       <p class="mt-4 jt-prose">
-        The tasks follow the 4C/ID model, which structures learning around whole tasks with decreasing support. In the notebooks, code skeletons reduce the load of routine syntax recall, and short conceptual explanations support the construction of mental models. This design aims to keep help-seeking on specific sub-problems instead of the full task, although we did not test this effect in our study. For each task, the teacher writes three short files with the learning objectives, the skills and the next steps, and JELAI uses them in every answer. The example below is Task 1 (species inventory), the first of the four shark data tasks that we used in our studies.
+        The course comes first. The tasks follow 4C/ID: whole tasks, with support that fades over time. The notebooks give code skeletons, so students do not burn time on syntax, and short explanations for the concepts. The idea is that students then ask about one sub-problem instead of the whole task (we have not tested this yet). For each task, the teacher writes three short files: objectives, skills and next steps. JELAI reads them for every answer. Below is Task 1 (species inventory), the first of our four shark data tasks.
       </p>
       <div class="mt-10 grid lg:grid-cols-3 gap-6">
         <div class="jt-col">
@@ -192,7 +201,7 @@ const steps = [
     <section class="jt-scrolly max-w-6xl mx-auto px-6 pt-16" aria-labelledby="story-title">
       <div class="pb-8">
         <h2 id="story-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">One session, step by step</h2>
-        <p class="mt-4 jt-prose">The following example shows one session on the demo server. The timeline records each cell execution, chat message and report edit, and the panel below the timeline shows how the learner model changes with these events.</p>
+        <p class="mt-4 jt-prose">Here is one real session on the demo server. The timeline logs every cell run, chat message and report edit, and the panel underneath shows what the learner model does with them. This is the state that a chat transcript does not keep.</p>
       </div>
 
       <div class="jt-scrolly-grid">
@@ -253,16 +262,16 @@ const steps = [
 
     <!-- HELP-SEEKING -->
     <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="help-title">
-      <h2 id="help-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Help-seeking: from executive to instrumental queries</h2>
+      <h2 id="help-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">From “give me the code” to a better question</h2>
       <blockquote class="mt-6 max-w-3xl jt-quote">
         Unproductive help-seeking with GenAI does not self-correct over time; without explicit intervention, use of AI tools tends toward dependence rather than learning.
         <cite><a href="/reports/thesis/">Proposition of the dissertation</a></cite>
       </blockquote>
       <p class="mt-6 jt-prose">
-        In help-seeking research, <strong class="jt-c-instrumental">instrumental</strong> help-seeking aims to understand the problem, for example by asking for an explanation or a hint, while <strong class="jt-c-executive">executive</strong> help-seeking aims to obtain the result with minimal effort. JELAI classifies each message as instrumental, executive or other, counts the streak of messages with the same category, and applies the first teacher rule that matches.
+        Help-seeking research splits questions in two. With an <strong class="jt-c-instrumental">instrumental</strong> question, the student wants to understand: an explanation, a hint. With an <strong class="jt-c-executive">executive</strong> question, the student wants the result. JELAI labels every message as instrumental, executive or other, counts streaks, and fires the first teacher rule that matches.
       </p>
       <p class="mt-4 jt-prose">
-        Since <a class="jt-link" href="/reports/help-seeking/">our study</a> suggests that delegation may be a compensatory strategy for less experienced learners, the rules do not block executive queries; instead, each repeated request moves the student one step closer to a better question. Additionally, one of the rules is the positive reinforcement that we tested in the study, which was associated with a higher return rate for the second session. The simulator below uses the rules of the demo configuration.
+        We do not block executive questions. <a class="jt-link" href="/reports/help-seeking/">Our study</a> suggests that for less experienced students, delegating can be a way to keep going. So every repeated request moves the student one step closer to a better question, and when they make the switch, the tutor says so. In the study, that positive reinforcement went together with more students coming back for the second session. Try the rules of the demo below.
       </p>
 
       <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
@@ -290,7 +299,7 @@ const steps = [
       <div class="mt-16">
         <h3 class="text-2xl font-analog-serif font-bold jt-strong">Proactive support</h3>
         <p class="mt-3 jt-prose">
-          Students who need help often do not ask for it, a behavior known as help avoidance. For that reason, JELAI compares the notebook, the chat and the report, and can send one of 5 types of nudges. To avoid interrupting the student, it waits at least 120 seconds after an answer, and it stops after 2 nudges without a reply.
+          Students who need help often do not ask for it (help avoidance). So JELAI also watches the notebook, the chat and the report, and can send 5 kinds of nudges. It waits at least 120 seconds after an answer, and it stops after 2 nudges without a reply.
         </p>
         <div class="mt-5 overflow-x-auto">
           <table class="jt-table">
@@ -311,12 +320,12 @@ const steps = [
     <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="guard-title">
       <div class="grid md:grid-cols-[1fr,1.1fr] gap-12 items-center">
         <div>
-          <h2 id="guard-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limits on the solution</h2>
+          <h2 id="guard-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Help, but not the solution</h2>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            Since delegation may help less experienced learners to complete the task, JELAI does not refuse all help. The tutor always gives the student something to work with, such as the next step, a small example or a better question, and only the full solution is withheld.
+            JELAI does not refuse help. The student always gets something to work with: the next step, a small example, a better question. Only the full solution stays out.
           </p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            Since an LLM can still produce a solution, a guardrail checks every answer to an executive query and every feedback on the report: code blocks are not allowed, and inline code is limited to 20 characters. If an answer violates these limits, the tutor rewrites it. In a test with 10 rounds of the three executive requests of the example session, none of the 30 answers contained the full solution.
+            A prompt that says “never give the answer” still gives the answer now and then, so a second check reads every answer to an executive question and every piece of report feedback: no code blocks, and inline code up to 20 characters. If an answer breaks these limits, the tutor rewrites it. We ran the three executive requests of the example session 10 times, and none of the 30 answers had the full solution.
           </p>
         </div>
         <svg id="jt-waffle" role="img" aria-label="30 answers in 10 rounds of three requests. None of them gave the solution."></svg>
@@ -325,16 +334,16 @@ const steps = [
 
     <!-- TEACHER -->
     <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="teacher-title">
-      <h2 id="teacher-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Teachers can edit the pedagogical rules</h2>
+      <h2 id="teacher-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Teachers own the rules</h2>
       <p class="mt-4 jt-prose">
-        The learning objectives, skills, help-seeking categories, rules and next steps are stored in configuration files, which teachers edit on a settings page; the change applies from the next message. Teachers can also define other categories, for example the phases of self-regulated learning (SRL).
+        All the pedagogy sits in configuration files: objectives, skills, help-seeking categories, rules and next steps. Teachers edit them on a settings page, and the next message already uses the change. A teacher who prefers the phases of self-regulated learning (SRL) to help-seeking types can define those instead.
       </p>
 
       <div class="mt-10 grid md:grid-cols-2 gap-10 items-start">
         <div>
           <h3 class="text-2xl font-analog-serif font-bold jt-strong">Editing a rule</h3>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
-            A help assistant on the settings page answers questions about the configuration and proposes changes as a diff. The example shows the rule for the third consecutive executive query in the demo configuration.
+            A help assistant on the settings page answers questions about the configuration and proposes changes as a diff. Here is the rule for the third executive question in a row.
           </p>
           <button type="button" class="jt-pick mt-5" id="jt-edit">Add a line to the hint</button>
           <p class="mt-3 text-sm jt-muted" id="jt-edit-status">The rule for the third executive request, as it is in the demo.</p>
@@ -353,7 +362,7 @@ const steps = [
 
       <h3 class="mt-16 text-2xl font-analog-serif font-bold jt-strong">Class overview</h3>
       <p class="mt-3 jt-prose">
-        The teacher dashboard describes each student with the same concepts as the tutor: code errors, help-seeking types and writing activity. The flags come from the learner model and the help-seeking rules; for example, many errors without questions are flagged as possible help avoidance. In this chart, the demo student is one row, and the other 8 students are fictitious.
+        The dashboard uses the same concepts as the tutor: code errors, help-seeking types and writing. The flags come from the learner model and the rules; for example, lots of errors and no questions gets flagged as possible help avoidance. The demo student is one row, and the other 8 students are made up.
       </p>
       <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Sort the class">
         <button type="button" class="jt-pick is-on" data-sort="attention">Needs attention</button>
@@ -388,7 +397,7 @@ const steps = [
         <div>
           <h2 id="deploy-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Deployment</h2>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            JELAI sends all LLM requests to one OpenAI-compatible API. As a consequence, a school can use its own Ollama server or an external provider (e.g., Groq, Gemini, OpenRouter, Mistral), and the pedagogical configuration stays the same. One script installs JELAI on a new Ubuntu or Debian server.
+            All LLM calls go to one OpenAI-compatible API. Run your own Ollama server, or use Groq, Gemini, OpenRouter or Mistral; the pedagogical configuration does not change. One script sets everything up on a fresh Ubuntu or Debian server.
           </p>
         </div>
         <pre class="jt-term"><code><span class="jt-prompt">$</span> curl -fsSL …/deploy/vm-setup.sh -o vm-setup.sh
@@ -396,18 +405,18 @@ const steps = [
 <span class="jt-out"># JupyterHub runs on port 8000,
 # the teacher pages on port 8004 (/teacher-view).</span></code></pre>
       </div>
-      <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Limitations</h2>
+      <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">What does not work yet</h2>
       <p class="mt-4 jt-prose">
-        First, a free LLM tier is sufficient for a demo, but not for a full class. Second, each student gets a notebook container, so the server size limits the class size, to about 5 to 6 students with 8 GB of RAM. Third, feedback on the report can still suggest a line of the solution; a check against the answer sheet of the teacher could address this. Finally, the support does not fade as the skills of the learner grow. The learner model already estimates these skills, but the help-seeking rules do not use them yet.
+        A free LLM tier is fine for a demo, but not for a class. Every student gets a notebook container, so 8 GB of RAM serves about 5 or 6 students. Report feedback can still leak a line of the solution; a check against the teacher’s answer sheet would fix that. And the support does not fade yet: the learner model estimates the skills, but the rules do not use them.
       </p>
     </section>
 
     <!-- CONCLUSION -->
     <section class="max-w-6xl mx-auto px-6 pb-16">
       <div class="border-t pt-14" style="border-color: var(--line)">
-        <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Conclusion</h2>
+        <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Where this leaves us</h2>
         <p class="mt-4 jt-prose">
-          In JELAI, the answer of the tutor depends on the task design, the learner model, help-seeking research and rules defined by the teacher, and the LLM generates the text within this frame. In <a class="jt-link" href="/reports/help-seeking/">our study</a>, random assignment to positive reinforcement was associated with a higher return rate; whether this kind of support also leads to independent mastery remains an open question for longitudinal research.
+          A tutor has to know the course, keep track of the student and know when to hold back. A bigger model does not give you any of that for free. In JELAI, the LLM writes the words, and the rest of the system decides what kind of answer fits. In <a class="jt-link" href="/reports/help-seeking/">our study</a>, positive reinforcement went together with more students coming back. Whether this kind of support turns into independent skill is the next question.
         </p>
         <p class="mt-6 jt-prose">
           The code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>. See also the <a class="jt-link" href="/reports/jelai/">report on the first version of JELAI</a> and the <a class="jt-link" href="/publications">list of publications</a>.
@@ -418,7 +427,7 @@ const steps = [
     <section class="max-w-6xl mx-auto px-6 pb-24" aria-labelledby="research-title">
       <h2 id="research-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Related publications</h2>
       <p class="mt-4 jt-prose">
-        The help-seeking categories, the rules and the learner states are based on the dissertation and on studies with learners who used JELAI.
+        The help-seeking categories, the rules and the learner states come from the dissertation and from studies with students who used JELAI.
       </p>
       <ul class="mt-6 jt-refs">
         <li><a href="/reports/thesis/">Sequences in Data to Represent Learning Processes</a><span>Dissertation, Delft University of Technology, 2026.</span></li>
