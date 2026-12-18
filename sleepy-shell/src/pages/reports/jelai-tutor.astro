@@ -137,11 +137,15 @@ const steps = [
         Nobody measured what the author can do a week later, and the problem goes deeper than memory. A Socratic tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic. There is no skill tree, no curriculum, and nobody who checks that this is what you need to learn about the topic. You come out with a lot of new things, you may even remember them, and you still did not learn what the topic requires. That is the illusion of competence: it feels like learning, and it is learning, just not the learning that you needed.
       </p>
 
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the research on learning modes tests</h2>
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the research tests</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        The labs do run careful studies, and they are worth reading for what they measure and for how little they claim.
+        Researchers and the labs do run careful studies, and they are worth reading for what they measure and for how little they claim.
       </p>
       <ul class="mt-4 jt-evidence">
+        <li>
+          <strong>Tracking the learner inside a chat is the hard part.</strong> One study tested the setup of the post: a learner asks about a topic, and the model has to teach the whole prerequisite tree in one chat, with simulated students. GPT-5-mini got the student to full mastery in 3.3% of the sessions and Gemini 3 Flash in 23.3%, both worse than teaching the subtopics in random order (28.3%). Given the true mastery state of the student, the same models reached 100%. The models can teach; they cannot sequence a curriculum, run a Socratic dialogue and infer what the student knows, all at once. A 7B model with a separate sequencing policy beat them both.
+          <span><a class="jt-link" href="https://arxiv.org/abs/2606.11744" target="_blank" rel="noopener noreferrer">Tio et al., arXiv, 2026</a></span>
+        </li>
         <li>
           <strong>The arena: which answer experts prefer.</strong> 189 educators role-played learning use cases with two models, and 206 experts judged which one better supported the learning goal. Gemini 2.5 Pro won 73.2% of the match-ups. The unit is one conversation, and the outcome is a preference.
           <span><a class="jt-link" href="https://arxiv.org/abs/2505.24477" target="_blank" rel="noopener noreferrer">LearnLM Team, Google, arXiv, 2025</a></span>
@@ -155,8 +159,8 @@ const steps = [
           <span><a class="jt-link" href="https://arxiv.org/abs/2512.23633" target="_blank" rel="noopener noreferrer">LearnLM Team, Google, arXiv, 2025</a></span>
         </li>
         <li>
-          <strong>Off-the-shelf AI: it depends on the use.</strong> Undergraduates studied an unfamiliar topic in one timed assignment, with or without AI. Gains lasted a week for students who used the AI as a tutor, and faded for students who had it write for them.
-          <span><a class="jt-link" href="https://arxiv.org/abs/2607.08849" target="_blank" rel="noopener noreferrer">arXiv, 2026</a></span>
+          <strong>Socratic guidance helps inside a course.</strong> In a six-week graduate robotics course (66 students), students with a Socratic tutor had higher learning gains in later sessions than students with a tutor that helped them refine prompts, and they kept better habits when they later used an unconstrained LLM. The students found the Socratic tutor less efficient. The course set the topics; the tutor asked the questions.
+          <span><a class="jt-link" href="https://arxiv.org/abs/2607.03303" target="_blank" rel="noopener noreferrer">Brender et al., 2026</a></span>
         </li>
       </ul>
 
@@ -174,7 +178,7 @@ const steps = [
         </table>
       </div>
       <p class="mt-4 max-w-3xl jt-prose">
-        The careful work claims less, and it measures one conversation, one session, or a curriculum that someone else designed. None of it tests the setup of the post: a learner-led chat with no skill tree, day after day. Where the result was strongest, the platform set the topics and a human checked every message. That is exactly the part that the markdown file leaves out.
+        The careful work claims less, and it measures one conversation, one session, or a curriculum that someone else designed. The one study that tests the setup of the post, a learner-led chat with no curriculum, finds that frontier models do worse than random order. Where the results with real students were good, a course or a platform set the topics, and in the best one a human checked every message. That is exactly the part that the markdown file leaves out.
       </p>
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What my dissertation adds</h2>
