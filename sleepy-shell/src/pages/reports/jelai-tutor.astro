@@ -137,39 +137,44 @@ const steps = [
         Nobody measured what the author can do a week later, and the problem goes deeper than memory. A Socratic tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic. There is no skill tree, no curriculum, and nobody who checks that this is what you need to learn about the topic. You come out with a lot of new things, you may even remember them, and you still did not learn what the topic requires. That is the illusion of competence: it feels like learning, and it is learning, just not the learning that you needed.
       </p>
 
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the controlled studies say</h2>
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the research on learning modes tests</h2>
+      <p class="mt-4 max-w-3xl jt-prose">
+        The labs do run careful studies, and they are worth reading for what they measure and for how little they claim.
+      </p>
       <ul class="mt-4 jt-evidence">
         <li>
-          <strong>Plain chat hurts, and students do not notice.</strong> About 1,000 high school math students practiced with plain GPT-4 or with a version that had prompts written with teachers. With plain GPT-4, practice scores went up 48%, and exam scores without the AI went down 17%. Those students also believed that they had learned more. That is the illusion of competence, measured. The teacher-designed version only brought the exam back to the level of the control group.
-          <span><a class="jt-link" href="https://doi.org/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">Bastani et al., PNAS, 2025</a></span>
+          <strong>The arena: which answer experts prefer.</strong> 189 educators role-played learning use cases with two models, and 206 experts judged which one better supported the learning goal. Gemini 2.5 Pro won 73.2% of the match-ups. The unit is one conversation, and the outcome is a preference.
+          <span><a class="jt-link" href="https://arxiv.org/abs/2505.24477" target="_blank" rel="noopener noreferrer">LearnLM Team, Google, arXiv, 2025</a></span>
         </li>
         <li>
-          <strong>The tutor that worked was built around one course.</strong> In Harvard physics, an AI tutor more than doubled the median learning gains of an active-learning class (194 students). The instructors structured the lessons, put the correct solutions in the prompt, and made the tutor reveal one step at a time in short answers. The course design did the work; the model wrote the text.
-          <span><a class="jt-link" href="https://doi.org/10.1038/s41598-025-97652-6" target="_blank" rel="noopener noreferrer">Kestin et al., Scientific Reports, 2025</a></span>
+          <strong>Guided Learning: one study session.</strong> In a randomized trial with more than 300 University of Tokyo students, those with Guided Learning gained 8.1 percentage points on a statistics lesson, against 5.3 with standard study tools. One lesson, one session.
+          <span><a class="jt-link" href="https://blog.google/products-and-platforms/products/education/guided-learning-uk-japan/" target="_blank" rel="noopener noreferrer">Google blog</a></span>
         </li>
         <li>
-          <strong>Told to tutor, the model still gives the answer.</strong> In math tutoring dialogues, ChatGPT revealed the solution 66% of the time and gave incorrect feedback 59% of the time.
-          <span><a class="jt-link" href="https://arxiv.org/abs/2305.14536" target="_blank" rel="noopener noreferrer">Macina et al., Findings of EMNLP, 2023</a></span>
+          <strong>The best result had a curriculum and a human in the loop.</strong> In five UK secondary schools (165 students), LearnLM tutored math on the Eedi platform, and expert tutors checked every message it drafted before it went out. Students did at least as well as with human tutors, and were 5.5 points more likely to solve new problems on later topics. The platform chose the topics, the tutors supervised, and the model drafted.
+          <span><a class="jt-link" href="https://arxiv.org/abs/2512.23633" target="_blank" rel="noopener noreferrer">LearnLM Team, Google, arXiv, 2025</a></span>
+        </li>
+        <li>
+          <strong>Off-the-shelf AI: it depends on the use.</strong> Undergraduates studied an unfamiliar topic in one timed assignment, with or without AI. Gains lasted a week for students who used the AI as a tutor, and faded for students who had it write for them.
+          <span><a class="jt-link" href="https://arxiv.org/abs/2607.08849" target="_blank" rel="noopener noreferrer">arXiv, 2026</a></span>
         </li>
       </ul>
 
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">A post and two studies</h2>
-      <p class="mt-4 max-w-3xl jt-prose">
-        Notice the difference in care. The post took one evening and a markdown file to declare learning solved. The studies took hundreds of students, a comparison group and a test without the AI, and they still claim less.
-      </p>
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">A post and the research</h2>
       <div class="mt-5 overflow-x-auto">
         <table class="jt-table jt-compare">
-          <thead><tr><th></th><th>The viral post</th><th>Bastani et al. (2025)</th><th>Kestin et al. (2025)</th></tr></thead>
+          <thead><tr><th></th><th>The viral post</th><th>Arena</th><th>Tokyo trial</th><th>UK trial</th></tr></thead>
           <tbody>
-            <tr><td>Learners</td><td data-label="The post">One, the author</td><td data-label="Bastani et al.">About 1,000 high school students</td><td data-label="Kestin et al.">194 university students</td></tr>
-            <tr><td>Compared with</td><td data-label="The post">Nothing</td><td data-label="Bastani et al.">Students without AI access</td><td data-label="Kestin et al.">The same students in an active-learning class</td></tr>
-            <tr><td>Measured</td><td data-label="The post">How it felt</td><td data-label="Bastani et al.">Exam scores without the AI</td><td data-label="Kestin et al.">Learning gains on tests</td></tr>
-            <tr><td>Conclusion</td><td data-label="The post">“has solved learning”</td><td data-label="Bastani et al.">“Generative AI without guardrails can harm learning”</td><td data-label="Kestin et al.">“AI tutoring outperforms in-class active learning”, in one course</td></tr>
+            <tr><td>Learners</td><td data-label="The post">One, the author</td><td data-label="Arena">189 educators role-playing learners</td><td data-label="Tokyo trial">More than 300 university students</td><td data-label="UK trial">165 secondary school students</td></tr>
+            <tr><td>Compared with</td><td data-label="The post">Nothing</td><td data-label="Arena">Other models, blind</td><td data-label="Tokyo trial">Standard study tools</td><td data-label="UK trial">Human tutors</td></tr>
+            <tr><td>Measured</td><td data-label="The post">How it felt</td><td data-label="Arena">Expert preference for one conversation</td><td data-label="Tokyo trial">Test gain after one study session</td><td data-label="UK trial">Problems solved on later topics</td></tr>
+            <tr><td>Decides what to learn</td><td data-label="The post">The learner</td><td data-label="Arena">The role-play scenario</td><td data-label="Tokyo trial">The lesson</td><td data-label="UK trial">The Eedi curriculum, with tutors checking every message</td></tr>
+            <tr><td>Claim</td><td data-label="The post">“has solved learning”</td><td data-label="Arena">“a leading model for learning”</td><td data-label="Tokyo trial">“1.5x higher learning gains in just a single study session”</td><td data-label="UK trial">“may play a promising role”</td></tr>
           </tbody>
         </table>
       </div>
       <p class="mt-4 max-w-3xl jt-prose">
-        Even the positive result is narrow: one physics course at one university, with a tutor that the instructors built for that course. Our own <a class="jt-link" href="/reports/help-seeking/">study with 40 participants</a> ends with a full section of limitations.
+        The careful work claims less, and it measures one conversation, one session, or a curriculum that someone else designed. None of it tests the setup of the post: a learner-led chat with no skill tree, day after day. Where the result was strongest, the platform set the topics and a human checked every message. That is exactly the part that the markdown file leaves out.
       </p>
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What my dissertation adds</h2>
@@ -239,7 +244,7 @@ const steps = [
             <tr><td>Holds back the solution</td><td data-label="Study modes">A prompt instruction, and the student can switch the mode off</td><td data-label="JELAI">A guardrail checks every answer to an executive question</td></tr>
             <tr><td>Speaks up first</td><td data-label="Study modes">No, it waits for a message</td><td data-label="JELAI">Nudges when the student is stuck or avoids help</td></tr>
             <tr><td>Teacher in the loop</td><td data-label="Study modes">No</td><td data-label="JELAI">Edits the rules; sees the class on a dashboard</td></tr>
-            <tr><td>Evidence</td><td data-label="Study modes">Launch posts and testimonials</td><td data-label="JELAI">Two pilots and one randomized study on persistence; learning gains not tested yet</td></tr>
+            <tr><td>Evidence</td><td data-label="Study modes">Vendor studies of single conversations and sessions</td><td data-label="JELAI">Two pilots and one randomized study on persistence; learning gains not tested yet</td></tr>
           </tbody>
         </table>
       </div>
