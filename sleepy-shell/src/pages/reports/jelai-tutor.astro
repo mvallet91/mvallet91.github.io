@@ -134,18 +134,14 @@ const steps = [
         <cite>A post on X, 15 December 2026</cite>
       </blockquote>
       <p class="mt-4 max-w-3xl jt-prose">
-        Nobody measured what the author can do a week later. One of the propositions of <a class="jt-link" href="/reports/thesis/">my dissertation</a> says it better: “Beware of the illusion of competence: plumbing tutorials and instructions will give you the required knowledge, but only water will tell you if your installation is right.”
+        Nobody measured what the author can do a week later, and the problem goes deeper than memory. A Socratic tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic. There is no skill tree, no curriculum, and nobody who checks that this is what you need to learn about the topic. You come out with a lot of new things, you may even remember them, and you still did not learn what the topic requires. That is the illusion of competence: it feels like learning, and it is learning, just not the learning that you needed.
       </p>
 
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the studies say</h2>
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the controlled studies say</h2>
       <ul class="mt-4 jt-evidence">
         <li>
           <strong>Plain chat hurts, and students do not notice.</strong> About 1,000 high school math students practiced with plain GPT-4 or with a version that had prompts written with teachers. With plain GPT-4, practice scores went up 48%, and exam scores without the AI went down 17%. Those students also believed that they had learned more. That is the illusion of competence, measured. The teacher-designed version only brought the exam back to the level of the control group.
           <span><a class="jt-link" href="https://doi.org/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">Bastani et al., PNAS, 2025</a></span>
-        </li>
-        <li>
-          <strong>Delegation keeps novices going, but it does not teach.</strong> In my dissertation, delegating to the AI closed the performance gap between novices and more experienced students, and kept the novices engaged. However, the novices kept the same delegation patterns as the tasks got harder. The feeling of capability hid a continued dependence on the tool: a competence illusion.
-          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, TU Delft, 2026</a></span>
         </li>
         <li>
           <strong>The tutor that worked was built around one course.</strong> In Harvard physics, an AI tutor more than doubled the median learning gains of an active-learning class (194 students). The instructors structured the lessons, put the correct solutions in the prompt, and made the tutor reveal one step at a time in short answers. The course design did the work; the model wrote the text.
@@ -154,6 +150,26 @@ const steps = [
         <li>
           <strong>Told to tutor, the model still gives the answer.</strong> In math tutoring dialogues, ChatGPT revealed the solution 66% of the time and gave incorrect feedback 59% of the time.
           <span><a class="jt-link" href="https://arxiv.org/abs/2305.14536" target="_blank" rel="noopener noreferrer">Macina et al., Findings of EMNLP, 2023</a></span>
+        </li>
+      </ul>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What my dissertation adds</h2>
+      <ul class="mt-4 jt-evidence">
+        <li>
+          <strong>The novice paradox.</strong> When a novice who delegates every problem gets the same score as an experienced peer who works through it, the score tells you nothing. In my data, novices who delegated to the AI reached about the same scores as structured coders, with a very different process. The students who need the most support now look like everyone else, until they disengage or settle into a false sense of competence. Only process data shows the difference.
+          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
+        </li>
+        <li>
+          <strong>From rubber duck to solution vending machine.</strong> A good tutor asks “What have you tried?”, so that the student explains the problem, and the explaining is where the learning happens. LLMs flip this: the system explains, and the student receives. With a conversational tutor right there, our participants mostly ran edit-and-test loops and used the AI as a debugger.
+          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
+        </li>
+        <li>
+          <strong>Bad habits do not self-correct.</strong> In two datasets, students who started by delegating kept delegating: the share of executive questions stayed the same over a high school course, and novice delegators kept their patterns across two sessions. Handing out a study mode and hoping that students figure it out entrenches the habit.
+          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
+        </li>
+        <li>
+          <strong>Pedagogy debt.</strong> A system that answers questions correctly is trivial to build. A system that answers them productively needs the intent of the learner, their current knowledge and the right level of scaffolding. Commercial providers, optimized for user satisfaction and task completion, push this debt onto teachers and students. A Socratic markdown file does not pay it.
+          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
         </li>
       </ul>
 
@@ -196,6 +212,7 @@ const steps = [
         <table class="jt-table jt-compare">
           <thead><tr><th></th><th>Study modes (ChatGPT, Gemini, Claude)</th><th>JELAI</th></tr></thead>
           <tbody>
+            <tr><td>Decides what comes next</td><td data-label="Study modes">The learner: “What else would you like to learn about?”</td><td data-label="JELAI">The objectives and skills of the teacher; <code>/report</code> checks all of them and picks the next step</td></tr>
             <tr><td>Knows the course</td><td data-label="Study modes">Only what the student pastes into the chat</td><td data-label="JELAI">Objectives, skills and next steps written by the teacher</td></tr>
             <tr><td>Sees the work</td><td data-label="Study modes">Only the chat</td><td data-label="JELAI">Every cell run, error and report edit</td></tr>
             <tr><td>Tracks the learner</td><td data-label="Study modes">A transcript</td><td data-label="JELAI">A learner model: skills, help-seeking streaks, metacognition, affect</td></tr>
