@@ -214,12 +214,11 @@ const snaps = steps.map((_, i) => {
       <h1 class="mt-4 text-4xl md:text-6xl font-analog-serif font-black tracking-tight leading-[1.02] jt-strong max-w-4xl">
         JELAI: an AI tutor that keeps track of the learner
       </h1>
-      <blockquote class="mt-6 max-w-3xl jt-quote">
-        A Socratic tutor skill, one markdown file for your AI assistant, has solved learning, and we should rebuild the education system around it.
-        <cite>Paraphrase of a viral post on X, 15 December 2026</cite>
-      </blockquote>
+      <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
+        Today it is the Jane Street Socratic tutor skill, a markdown file that <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="A post on X, 15 December 2026, with 136,000 views.">a viral post</span> says has solved learning. Last year it was the study modes of the big labs: Learning mode in Claude, Study Mode in ChatGPT and Guided Learning in Gemini. Before that, it was a Socratic tutor system prompt that you pasted into ChatGPT. Each time, it is the same idea in a new package: a general model, a Socratic prompt and a chat box.
+      </p>
       <p class="mt-6 max-w-3xl font-analog-serif text-2xl md:text-3xl font-bold leading-snug jt-strong">
-        It has not. A tutor has three jobs, and a Socratic prompt does only part of one.
+        None of them has solved learning. A tutor has three jobs, and a Socratic prompt does only part of one.
       </p>
 
       <div class="mt-6 overflow-x-auto">
@@ -237,9 +236,9 @@ const snaps = steps.map((_, i) => {
         <a class="jt-link" href="#story-title">See a real JELAI session ↓</a>
       </p>
 
-      <h2 id="evidence" class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the post gets right</h2>
+      <h2 id="evidence" class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the prompt gets right</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        In 2025, every big lab shipped a study mode (Claude, ChatGPT, Gemini): a general model, a Socratic prompt and a chat box. The prompt does help. In a field experiment with nearly 1,000 high school students, a plain GPT-4 chat <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades: +48% with the plain chat. Exam grades without AI: −17%, compared with students who never had access.">made students worse on the exam without AI</span>, and a prompt that held back the answer <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades went up by 127% with this version, and most of the exam loss was gone.">removed most of that loss</span> (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But holding back the answer is only part of tutoring. The other two jobs go to the learner and to the chat history, and the evidence says that neither can do them.
+        The prompt does help. In a field experiment with nearly 1,000 high school students, a plain GPT-4 chat <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades: +48% with the plain chat. Exam grades without AI: −17%, compared with students who never had access.">made students worse on the exam without AI</span>, and a prompt that held back the answer <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades went up by 127% with this version, and most of the exam loss was gone.">removed most of that loss</span> (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But holding back the answer is only part of tutoring. The other two jobs go to the learner and to the chat history, and the evidence says that neither can do them.
       </p>
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 1: deciding what to learn next</h2>
@@ -247,7 +246,7 @@ const snaps = steps.map((_, i) => {
         In a Socratic chat, the tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic, with no skill tree or curriculum, and nobody checks that the topic is covered. Research on learner control in educational technology has tested this for decades, and the effect on learning is <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="g = 0.05 in a 2014 meta-analysis of 18 studies, and a small negative effect in a 1996 meta-analysis.">close to zero or slightly negative</span> (<a class="jt-link" href={refs.karich2014.url} target="_blank" rel="noopener noreferrer">{refs.karich2014.cite}</a>; <a class="jt-link" href={refs.niemiec1996.url} target="_blank" rel="noopener noreferrer">{refs.niemiec1996.cite}</a>). Earlier reviews found that it works less well for younger and less able students (<a class="jt-link" href={refs.niemiec1996.url} target="_blank" rel="noopener noreferrer">{refs.niemiec1996.cite}</a>). To pick the next topic well, you need to know the structure of the topic, and that is exactly what a novice does not have yet.
       </p>
       <p class="mt-4 max-w-3xl jt-prose">
-        LLMs do not fix this. Tio et al. tested the setup of the post: a learner asks about a topic, and the model has to teach the full prerequisite tree in one chat, with simulated students (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). Frontier models reached full mastery <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Sessions with full mastery: GPT-5-mini 3.3%, Gemini 3 Flash 23.3%, subtopics in random order 28.3%.">less often than random order</span> of the subtopics, and a 7B model with a separate policy for the order of topics did better than both.
+        LLMs do not fix this. Tio et al. tested exactly this setup: a learner asks about a topic, and the model has to teach the full prerequisite tree in one chat, with simulated students (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). Frontier models reached full mastery <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Sessions with full mastery: GPT-5-mini 3.3%, Gemini 3 Flash 23.3%, subtopics in random order 28.3%.">less often than random order</span> of the subtopics, and a 7B model with a separate policy for the order of topics did better than both.
       </p>
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 2: knowing what the learner knows</h2>
