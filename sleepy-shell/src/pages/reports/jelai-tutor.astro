@@ -214,20 +214,32 @@ const snaps = steps.map((_, i) => {
       <h1 class="mt-4 text-4xl md:text-6xl font-analog-serif font-black tracking-tight leading-[1.02] jt-strong max-w-4xl">
         JELAI: an AI tutor that keeps track of the learner
       </h1>
-      <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        In 2025, the large AI labs released study modes: Claude got Learning mode in April, ChatGPT got Study Mode in July, and Gemini got Guided Learning in August. From the outside, the three work the same way, with a general-purpose model, a Socratic system prompt and a chat box. The Socratic prompt is now also available as a markdown file that you add to your assistant, and its evidence is often <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="136,000 views on X.">a viral post</span>, such as this one from December 2026:
-      </p>
       <blockquote class="mt-6 max-w-3xl jt-quote">
-        this is gonna sound absolutely delusional but i think jane street socratic tutor skill has solved learning. The entirety of the education system should be rebuild around this skill. Yeah i feel like a fool for using such strong words for a markdown file!
-        <cite>A post on X, 15 December 2026</cite>
+        A Socratic tutor skill, one markdown file for your AI assistant, has solved learning, and we should rebuild the education system around it.
+        <cite>Paraphrase of a viral post on X, 15 December 2026</cite>
       </blockquote>
-
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the post gets right</h2>
-      <p class="mt-4 max-w-3xl jt-prose">
-        A prompt that holds back the answer does help. In a field experiment with nearly 1,000 high school students, a plain GPT-4 chat <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades: +48% with the plain chat, and +127% with the prompt that held back the answer.">improved grades during practice</span>, but the students then <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Exam grades without AI: −17% for the plain chat group, compared with students who never had access.">did worse on the exam without AI</span> than students who never had access (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). The authors describe that the students used the chat as a “crutch”. A second version, with a prompt that held back the answer, removed most of this loss. And in a <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="6 weeks, 66 students.">graduate robotics course</span>, students with a Socratic tutor had higher learning gains in later sessions than students with a tutor that helped them refine their prompts (<a class="jt-link" href={refs.brender2026.url} target="_blank" rel="noopener noreferrer">{refs.brender2026.cite}</a>). The author of the post is right that the prompt makes a difference.
+      <p class="mt-6 max-w-3xl font-analog-serif text-2xl md:text-3xl font-bold leading-snug jt-strong">
+        It has not. A tutor has three jobs, and a Socratic prompt does only part of one.
       </p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="jt-table jt-compare jt-summary">
+          <thead><tr><th>A tutor has to</th><th>Socratic chat</th><th>JELAI</th></tr></thead>
+          <tbody>
+            <tr><td>Decide what to learn next</td><td data-label="Socratic chat">The learner</td><td data-label="JELAI">The objectives and next steps of the teacher</td></tr>
+            <tr><td>Know what the learner knows</td><td data-label="Socratic chat">The chat history</td><td data-label="JELAI">A learner model, fed by every cell run and error</td></tr>
+            <tr><td>Decide how to help</td><td data-label="Socratic chat">One paragraph of prompt</td><td data-label="JELAI">Teacher rules, nudges and a check on every answer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-analog-mono text-sm">
+        <a class="jt-link" href="#evidence">Why each job fails in a chat ↓</a>
+        <a class="jt-link" href="#story-title">See a real JELAI session ↓</a>
+      </p>
+
+      <h2 id="evidence" class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the post gets right</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        But holding back the answer is only part of tutoring. A tutor has three jobs: deciding what the learner learns next, keeping track of what the learner knows, and deciding how to help at each moment. Intelligent Tutoring Systems (ITS) have kept these jobs apart for decades, with an explicit model of the learner, and in controlled studies they <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Effect size against no tutoring: d = 0.76 for ITS and d = 0.79 for human tutors.">come close to human tutors</span> (<a class="jt-link" href={refs.vanlehn2011.url} target="_blank" rel="noopener noreferrer">{refs.vanlehn2011.cite}</a>). A chat with a Socratic prompt gives the first job to the learner, the second job to the conversation history, and the third job to one paragraph at the top of the chat. All three are the wrong place for the job.
+        In 2025, every big lab shipped a study mode (Claude, ChatGPT, Gemini): a general model, a Socratic prompt and a chat box. The prompt does help. In a field experiment with nearly 1,000 high school students, a plain GPT-4 chat <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades: +48% with the plain chat. Exam grades without AI: −17%, compared with students who never had access.">made students worse on the exam without AI</span>, and a prompt that held back the answer <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades went up by 127% with this version, and most of the exam loss was gone.">removed most of that loss</span> (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But holding back the answer is only part of tutoring. The other two jobs go to the learner and to the chat history, and the evidence says that neither can do them.
       </p>
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 1: deciding what to learn next</h2>
@@ -265,7 +277,7 @@ const snaps = steps.map((_, i) => {
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 3: deciding how to help</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        The Socratic prompt is made for the third job. Even here, one paragraph at the top of the chat is not enough.
+        The Socratic prompt is made for the third job, and it does help: in a <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="6 weeks, 66 students.">graduate robotics course</span>, students with a Socratic tutor had higher learning gains in later sessions than students with a tutor that helped them refine their prompts (<a class="jt-link" href={refs.brender2026.url} target="_blank" rel="noopener noreferrer">{refs.brender2026.cite}</a>). Even so, one paragraph at the top of the chat is not enough.
       </p>
       <ul class="mt-4 jt-evidence">
         <li>
@@ -316,7 +328,7 @@ const snaps = steps.map((_, i) => {
             <tr><td>Compared with</td><td data-label="The post">Nothing</td><td data-label="Arena">Other models, blind</td><td data-label="Tokyo trial">Standard study tools</td><td data-label="UK trial">Human tutors</td><td data-label="Field experiment">No AI</td></tr>
             <tr><td>Measured</td><td data-label="The post">How it felt</td><td data-label="Arena">Expert preference for one conversation</td><td data-label="Tokyo trial">Test gain after one study session</td><td data-label="UK trial">Problems solved on later topics</td><td data-label="Field experiment">Exam scores without AI, after practice with AI</td></tr>
             <tr><td>Decides what to learn</td><td data-label="The post">The learner</td><td data-label="Arena">The role-play scenario</td><td data-label="Tokyo trial">The lesson</td><td data-label="UK trial">The Eedi curriculum, with tutors checking every message</td><td data-label="Field experiment">The course and its practice problems</td></tr>
-            <tr><td>Claim</td><td data-label="The post">“has solved learning”</td><td data-label="Arena">“a leading model for learning”</td><td data-label="Tokyo trial">“1.5x higher learning gains in just a single study session”</td><td data-label="UK trial">“may play a promising role”</td><td data-label="Field experiment">“can harm learning” without guardrails</td></tr>
+            <tr><td>Claim</td><td data-label="The post">Solved learning</td><td data-label="Arena">“a leading model for learning”</td><td data-label="Tokyo trial">“1.5x higher learning gains in just a single study session”</td><td data-label="UK trial">“may play a promising role”</td><td data-label="Field experiment">“can harm learning” without guardrails</td></tr>
           </tbody>
         </table>
       </div>
@@ -329,7 +341,7 @@ const snaps = steps.map((_, i) => {
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Why a bigger model does not fix this</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        An LLM reads the conversation and writes the next message. Newer models will do this better, but they will still not see the notebook, the course objectives, or how many times in a row the student asked for the code, unless the system around the model provides this information. The studies above show that scale alone does not close this gap: frontier models did not order topics well, lost track in long conversations, gave away more answers over time, and estimated knowledge less accurately than a small dedicated model. We saw the same in our own pilots: a Socratic tutor with the code and the task in its context still went in circles, and students gave up.
+        Intelligent Tutoring Systems (ITS) have kept the three jobs apart for decades, with an explicit model of the learner, and in controlled studies they <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Effect size against no tutoring: d = 0.76 for ITS and d = 0.79 for human tutors.">come close to human tutors</span> (<a class="jt-link" href={refs.vanlehn2011.url} target="_blank" rel="noopener noreferrer">{refs.vanlehn2011.cite}</a>). An LLM, by contrast, reads the conversation and writes the next message. Newer models will do this better, but they will still not see the notebook, the course objectives, or how many times in a row the student asked for the code, unless the system around the model provides this information. The studies above show that scale alone does not close this gap: frontier models did not order topics well, lost track in long conversations, gave away more answers over time, and estimated knowledge less accurately than a small dedicated model. We saw the same in our own pilots: a Socratic tutor with the code and the task in its context still went in circles, and students gave up.
       </p>
       <p class="mt-4 max-w-3xl jt-prose">
         So in JELAI, the LLM only writes the text, and the rest of the system does the three jobs. The objectives, skills and next steps from the teacher do the first job. The notebook logs, a classifier for each message and a learner model do the second. Teacher rules, nudges and a guardrail do the third. The LLM receives all of this as context for each answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
