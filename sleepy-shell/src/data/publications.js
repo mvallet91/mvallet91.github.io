@@ -32,7 +32,7 @@ export const publications = [
     authors: "Valle Torre, M., Specht, M., & Oertel, C.",
     year: 2026,
     venue: "SAC '26",
-    doi: "https://doi.org/10.48550/arXiv.2511.18985",
+    doi: "https://doi.org/10.1145/3748522.3779870",
     type: "Conference Paper",
     pdf: "/assets/publications/ACM-SAC26-LLM.pdf",
   },
