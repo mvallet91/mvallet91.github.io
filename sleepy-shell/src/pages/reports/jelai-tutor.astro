@@ -7,6 +7,37 @@ const title = 'JELAI: An AI Tutor That Keeps Track of the Learner | Manuel Valle
 const description =
   'Why a Socratic system prompt is not enough for an AI tutor, and how JELAI keeps track of the course, the learner and their help-seeking instead.';
 
+// External sources. The text links to them by key, and the "Sources" section lists them all.
+const refs = {
+  aleven2003: { cite: 'Aleven et al., Review of Educational Research, 2003', title: 'Help Seeking and Help Design in Interactive Learning Environments', url: 'https://consensus.app/papers/details/w:e8df5ac3-0d41-446c-ad5b-368777526dce/?utm_source=claude_desktop' },
+  bastani2025: { cite: 'Bastani et al., PNAS, 2025', title: 'Generative AI without guardrails can harm learning: Evidence from high school mathematics', url: 'https://consensus.app/papers/details/w:5e00a9b8-06ad-4938-99d3-b8fd0541d331/?utm_source=claude_desktop' },
+  bisra2018: { cite: 'Bisra et al., Educational Psychology Review, 2018', title: 'Inducing Self-Explanation: a Meta-Analysis', url: 'https://consensus.app/papers/details/w:97d163d8-0b36-4f1c-bb65-861c927e9526/?utm_source=claude_desktop' },
+  brender2026: { cite: 'Brender et al., arXiv, 2026', title: 'Reflective Dialogue or Prompt Refinement? Effects of Tutor Scaffolding on Students\' Independent LLM Use for Programming', url: 'https://arxiv.org/abs/2607.03303' },
+  costa2021: { cite: 'Costa et al., Learning Environments Research, 2021', title: 'Four-component instructional design (4C/ID) model: a meta-analysis on use and effect', url: 'https://consensus.app/papers/details/w:e4fb69f1-d105-45b1-a8de-6cc0721da16d/?utm_source=claude_desktop' },
+  deslauriers2019: { cite: 'Deslauriers et al., PNAS, 2019', title: 'Measuring actual learning versus feeling of learning in response to being actively engaged in the classroom', url: 'https://consensus.app/papers/details/w:c8285bc3-df8f-40a8-8cc0-7eef2067a0a5/?utm_source=claude_desktop' },
+  fan2024: { cite: 'Fan et al., British Journal of Educational Technology, 2024', title: 'Beware of metacognitive laziness: Effects of generative artificial intelligence on learning motivation, processes, and performance', url: 'https://consensus.app/papers/details/w:491b3c58-ba22-44db-b321-74961dde3940/?utm_source=claude_desktop' },
+  fernandes2025: { cite: 'Fernandes et al., Computers in Human Behavior, 2025', title: 'AI makes you smarter but none the wiser: The disconnect between performance and metacognition', url: 'https://consensus.app/papers/details/w:96556c24-13af-4697-a2f9-df7c32c979a2/?utm_source=claude_desktop' },
+  google2025: { cite: 'Google blog, 2025, not peer reviewed', title: 'Blog post on Guided Learning trials in the UK and Japan', url: 'https://blog.google/products-and-platforms/products/education/guided-learning-uk-japan/' },
+  hazra2026: { cite: 'Hazra et al., Findings of EMNLP, 2026', title: 'SafeTutors: Benchmarking Pedagogical Safety in AI Tutoring Systems', url: 'https://consensus.app/papers/details/w:c9dad9a8-8429-4971-ab0a-1466ba0f3afe/?utm_source=claude_desktop' },
+  hooshyar2026: { cite: 'Hooshyar et al., IEEE Access, 2026', title: 'Why Large Language Models Alone Fall Short for Responsible Learner Modeling in K–12 Tutoring: A Case Study', url: 'https://consensus.app/papers/details/w:bc89f3a4-aab2-48f5-aa08-d3e016c7cbb7/?utm_source=claude_desktop' },
+  karich2014: { cite: 'Karich et al., Review of Educational Research, 2014', title: 'Updated Meta-Analysis of Learner Control Within Educational Technology', url: 'https://consensus.app/papers/details/w:a3d3b173-de4a-4854-a556-be118be57762/?utm_source=claude_desktop' },
+  kestin2025: { cite: 'Kestin et al., Scientific Reports, 2025', title: 'AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting', url: 'https://consensus.app/papers/details/w:9b6b8edc-8a2a-45ce-b845-9011f4c9b31c/?utm_source=claude_desktop' },
+  laban2026: { cite: 'Laban et al., ICLR, 2026', title: 'LLMs Get Lost In Multi-Turn Conversation', url: 'https://consensus.app/papers/details/w:1e56e622-c503-4e89-9426-22e627a9918f/?utm_source=claude_desktop' },
+  learnlmArena2025: { cite: 'LearnLM Team, Google, arXiv, 2025', title: 'Evaluating Gemini in an arena for learning', url: 'https://arxiv.org/abs/2505.24477' },
+  learnlmUk2025: { cite: 'LearnLM Team, Google, arXiv, 2025', title: 'AI tutoring can safely and effectively support students: An exploratory RCT in UK classrooms', url: 'https://arxiv.org/abs/2512.23633' },
+  niemiec1996: { cite: 'Niemiec et al., Journal of Educational Computing Research, 1996', title: 'Learner-Control Effects: A Review of Reviews and a Meta-Analysis', url: 'https://consensus.app/papers/details/w:8054758f-d33d-4243-ad1e-797077bf10f8/?utm_source=claude_desktop' },
+  nuckles2009: { cite: 'Nückles et al., Instructional Science, 2009', title: 'Expertise reversal effects in writing-to-learn', url: 'https://consensus.app/papers/details/w:7608e11d-ac71-4def-922a-f32a59acd4bb/?utm_source=claude_desktop' },
+  oreopoulos2026: { cite: 'Oreopoulos et al., NBER working paper, 2026', title: 'One Click Away: AI Tutoring with Khanmigo in a Two-Year School Experiment', url: 'https://consensus.app/papers/details/w:22f2ff78-2ada-45b4-bc9a-b13554fdd582/?utm_source=claude_desktop' },
+  pisan2026: { cite: 'Pisan, arXiv, 2026', title: 'Teaching a Large Language Model Tutor to Withhold the Answer: A Supervisor Architecture and an Evidence-Driven Method for Tuning Socratic Behavior', url: 'https://consensus.app/papers/details/w:4298fb2d-391c-487c-ab10-19c709579b10/?utm_source=claude_desktop' },
+  rinja2026: { cite: 'Rinja et al., 2026', title: 'Unpacking Vibe Coding: Help-Seeking Processes in Student-AI Interactions While Programming', url: 'https://consensus.app/papers/details/w:125dba60-e7ab-4ada-a5f4-cae0d248b988/?utm_source=claude_desktop' },
+  roll2014: { cite: 'Roll et al., Journal of the Learning Sciences, 2014', title: 'On the Benefits of Seeking (and Avoiding) Help in Online Problem-Solving Environments', url: 'https://consensus.app/papers/details/w:013d5362-6824-460d-84c5-47b12ec7bb0a/?utm_source=claude_desktop' },
+  tetzlaff2025: { cite: 'Tetzlaff et al., Learning and Instruction, 2025', title: 'A cornerstone of adaptivity – A meta-analysis of the expertise reversal effect', url: 'https://consensus.app/papers/details/w:7ebc984e-215f-4560-ac7e-b97dad8ce15e/?utm_source=claude_desktop' },
+  tio2026: { cite: 'Tio et al., arXiv, 2026', title: 'Hey Chat, Can You Teach Me? Structuring Socratic Dialogue for Human Learning in the Wild', url: 'https://arxiv.org/abs/2606.11744' },
+  vanlehn2011: { cite: 'VanLehn, Educational Psychologist, 2011', title: 'The Relative Effectiveness of Human Tutoring, Intelligent Tutoring Systems, and Other Tutoring Systems', url: 'https://consensus.app/papers/details/w:ce7a3483-08c5-4f90-a219-5aface740bba/?utm_source=claude_desktop' }
+};
+type RefKey = keyof typeof refs;
+const sources = (Object.keys(refs) as RefKey[]).map((k) => refs[k]);
+
 // What goes into one answer, for the third "just give me the code" message of the demo.
 const socratic = [
   { k: 'System prompt', v: '“You are a Socratic tutor. Never give the answer. Ask guiding questions.”' },
@@ -127,86 +158,124 @@ const steps = [
         JELAI: an AI tutor that keeps track of the learner
       </h1>
       <p class="mt-6 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        In 2025, every big AI lab shipped a study mode: Claude got Learning mode in April, ChatGPT got Study Mode in July, and Gemini got Guided Learning in August. Under the hood, they are the same thing: a general-purpose model, a Socratic system prompt and a chat box. By now, the Socratic prompt even comes as a markdown file that you add to your assistant, and the evidence is a viral post. One from December 2026, with 136,000 views:
+        In 2025, every big AI lab shipped a study mode: Claude got Learning mode in April, ChatGPT got Study Mode in July, and Gemini got Guided Learning in August. From the outside, they work the same way: a general-purpose model, a Socratic system prompt and a chat box. By now, the Socratic prompt even comes as a markdown file that you add to your assistant, and the evidence is a viral post. One from December 2026, with 136,000 views:
       </p>
       <blockquote class="mt-6 max-w-3xl jt-quote">
         this is gonna sound absolutely delusional but i think jane street socratic tutor skill has solved learning. The entirety of the education system should be rebuild around this skill. Yeah i feel like a fool for using such strong words for a markdown file!
         <cite>A post on X, 15 December 2026</cite>
       </blockquote>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the post gets right</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        Nobody measured what the author can do a week later, and the problem goes deeper than memory. A Socratic tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic. There is no skill tree, no curriculum, and nobody who checks that this is what you need to learn about the topic. You come out with a lot of new things, you may even remember them, and you still did not learn what the topic requires. That is the illusion of competence: it feels like learning, and it is learning, just not the learning that you needed.
+        A prompt that holds back the answer is not nothing. In a field experiment with nearly 1,000 high school math students, a plain GPT-4 chat raised grades during practice by 48%, and then lowered them by 17% on the exam without AI: the students used it as a crutch. A version with a prompt that held back the answer raised practice grades by 127% and removed most of the harm (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). In a six-week graduate robotics course, students with a Socratic tutor had higher learning gains in later sessions than students with a tutor that helped them write better prompts (<a class="jt-link" href={refs.brender2026.url} target="_blank" rel="noopener noreferrer">{refs.brender2026.cite}</a>). So the author of the post is right that the prompt matters.
+      </p>
+      <p class="mt-4 max-w-3xl jt-prose">
+        But holding back the answer is only part of one job. A tutor has three jobs: it decides what the learner learns next, it keeps track of what the learner knows, and it decides how to help at this moment. Intelligent tutoring systems have kept these jobs apart for decades, with an explicit model of the learner, and in controlled studies they come close to human tutors: d = 0.76, against 0.79 for human tutoring (<a class="jt-link" href={refs.vanlehn2011.url} target="_blank" rel="noopener noreferrer">{refs.vanlehn2011.cite}</a>). A chat with a Socratic prompt gives the first job to the learner, the second job to a transcript, and the third job to one paragraph at the top of the chat. The evidence says that all three are bad places for them.
       </p>
 
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the research tests</h2>
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 1: deciding what to learn next</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        Researchers and the labs do run careful studies, and they are worth reading for what they measure and for how little they claim.
+        A Socratic tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic. There is no skill tree, no curriculum, and nobody who checks that this is what the topic requires. Educational technology has tested this kind of learner control for decades. Its effect on learning is close to zero (g = 0.05; <a class="jt-link" href={refs.karich2014.url} target="_blank" rel="noopener noreferrer">{refs.karich2014.cite}</a>) or slightly negative, and it works less well for younger and less able students (<a class="jt-link" href={refs.niemiec1996.url} target="_blank" rel="noopener noreferrer">{refs.niemiec1996.cite}</a>). The learners who need a curriculum most are the least able to make one.
+      </p>
+      <p class="mt-4 max-w-3xl jt-prose">
+        The models do not do better. One study tested the setup of the post: a learner asks about a topic, and the model has to teach the whole prerequisite tree in one chat, with simulated students. GPT-5-mini got the student to full mastery in 3.3% of the sessions and Gemini 3 Flash in 23.3%. Both did worse than teaching the subtopics in random order (28.3%). A 7B model with a separate policy for the order of topics beat them both (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>).
+      </p>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 2: knowing what the learner knows</h2>
+      <p class="mt-4 max-w-3xl jt-prose">
+        In the same study, the models got every student to full mastery when they were given the true knowledge state of the student. The models can teach. What they cannot do is teach and, at the same time, find out from the chat what the student knows (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). Other work points the same way:
       </p>
       <ul class="mt-4 jt-evidence">
         <li>
-          <strong>Tracking the learner inside a chat is the hard part.</strong> One study tested the setup of the post: a learner asks about a topic, and the model has to teach the whole prerequisite tree in one chat, with simulated students. GPT-5-mini got the student to full mastery in 3.3% of the sessions and Gemini 3 Flash in 23.3%, both worse than teaching the subtopics in random order (28.3%). Given the true mastery state of the student, the same models reached 100%. The models can teach; they cannot sequence a curriculum, run a Socratic dialogue and infer what the student knows, all at once. A 7B model with a separate sequencing policy beat them both.
-          <span><a class="jt-link" href="https://arxiv.org/abs/2606.11744" target="_blank" rel="noopener noreferrer">Tio et al., arXiv, 2026</a></span>
+          <strong>A transcript is a weak memory.</strong> In more than 200,000 simulated conversations, all top LLMs did worse when a task came in several turns than when it came in one: 39% worse on average. When a model takes a wrong turn, it does not recover.
+          <span><a class="jt-link" href={refs.laban2026.url} target="_blank" rel="noopener noreferrer">{refs.laban2026.cite}</a></span>
         </li>
+        <li>
+          <strong>The pedagogy wears off during the conversation.</strong> In a tutoring benchmark, pedagogical failures, such as giving away the answer, went from 17.7% in single turns to 77.8% in multi-turn dialogue. Bigger models did not reliably do better.
+          <span><a class="jt-link" href={refs.hazra2026.url} target="_blank" rel="noopener noreferrer">{refs.hazra2026.cite}</a></span>
+        </li>
+        <li>
+          <strong>An LLM is a poor learner model.</strong> A small deep knowledge tracing model predicted the next answer of a student better than an LLM, also after the LLM got 198 hours of fine-tuning. The LLM sometimes moved its estimate of mastery in the wrong direction.
+          <span><a class="jt-link" href={refs.hooshyar2026.url} target="_blank" rel="noopener noreferrer">{refs.hooshyar2026.cite}</a></span>
+        </li>
+      </ul>
+      <p class="mt-6 max-w-3xl jt-prose">
+        The learner cannot fill the gap, because the feeling of learning is a poor measure of learning. In a physics course, students in active classes learned more than students in lectures, but felt that they learned less (<a class="jt-link" href={refs.deslauriers2019.url} target="_blank" rel="noopener noreferrer">{refs.deslauriers2019.cite}</a>). With AI help, people who solved logic problems did 3 points better than a norm group, and estimated their score 4 points too high. The more they knew about AI, the less accurate their estimate was (<a class="jt-link" href={refs.fernandes2025.url} target="_blank" rel="noopener noreferrer">{refs.fernandes2025.cite}</a>). My own data shows the same problem from the other side. Novices who delegated to the AI got about the same scores as structured coders, with a very different process. The score hid the difference; only the process data showed it (<a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a>).
+      </p>
+      <p class="mt-4 max-w-3xl jt-prose">
+        Put the first two jobs together and you get the illusion of competence. You come out of the chat with a lot of new things, and you may even remember them. It feels like learning, and it is learning, just not the learning that the topic required. Nobody in the chat can tell the difference, and the post is exactly that feeling.
+      </p>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Job 3: deciding how to help</h2>
+      <p class="mt-4 max-w-3xl jt-prose">
+        This is the job that the prompt is for, and even here one paragraph at the top of the chat is not enough.
+      </p>
+      <ul class="mt-4 jt-evidence">
+        <li>
+          <strong>Students do not ask.</strong> Students who need help often do not ask for it; tutoring research calls this help avoidance (<a class="jt-link" href={refs.aleven2003.url} target="_blank" rel="noopener noreferrer">{refs.aleven2003.cite}</a>). An AI tutor does not change this. A two-year randomized trial in 18 middle schools in Tennessee added Khanmigo, set to coach and not to give answers, to daily math practice. Scores went up by 0.06 to 0.08 standard deviations per year, about as much as with Khan Academy practice without AI. The median student sent the tutor a message on a third of the practice days, and in only 17% of the sessions with a mistake. Most messages were bare answers or clicks on suggested prompts. A tutor that waits for a message is not there when the student needs it.
+          <span><a class="jt-link" href={refs.oreopoulos2026.url} target="_blank" rel="noopener noreferrer">{refs.oreopoulos2026.cite}</a></span>
+        </li>
+        <li>
+          <strong>The AI mirrors the student.</strong> In 19,418 turns of 110 students who programmed with AI, the top performers asked to understand and got answers like those of a tutor. The low performers delegated and got solutions. In my data, students who started by delegating kept delegating, over a high school course and across two sessions. Bad habits do not correct themselves.
+          <span><a class="jt-link" href={refs.rinja2026.url} target="_blank" rel="noopener noreferrer">{refs.rinja2026.cite}</a>; <a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
+        </li>
+        <li>
+          <strong>The system explains, the student receives.</strong> A good tutor asks “What have you tried?”, so that the student explains, and the explaining is where the learning happens: prompts to self-explain have an effect of g = 0.55 over 64 research reports. LLMs flip this. With a tutor right there, our participants mostly ran edit-and-test loops and used the AI as a debugger. In a lab study, ChatGPT users wrote better essays, but did not gain more knowledge or transfer; the authors call this metacognitive laziness.
+          <span><a class="jt-link" href={refs.bisra2018.url} target="_blank" rel="noopener noreferrer">{refs.bisra2018.cite}</a>; <a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a>; <a class="jt-link" href={refs.fan2024.url} target="_blank" rel="noopener noreferrer">{refs.fan2024.cite}</a></span>
+        </li>
+      </ul>
+      <p class="mt-6 max-w-3xl jt-prose">
+        A prompt cannot do this job well, because it has no information to decide with. It does not know if this is the first or the third request for the code, if the student tried something first, or if the student went quiet after five errors. And the student can switch the study mode off with one click.
+      </p>
+
+      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What the good results have in common</h2>
+      <p class="mt-4 max-w-3xl jt-prose">
+        Researchers and the labs do run careful studies. They are worth reading for what they measure, for how little they claim, and for who did the three jobs.
+      </p>
+      <ul class="mt-4 jt-evidence">
         <li>
           <strong>The arena: which answer experts prefer.</strong> 189 educators role-played learning use cases with two models, and 206 experts judged which one better supported the learning goal. Gemini 2.5 Pro won 73.2% of the match-ups. The unit is one conversation, and the outcome is a preference.
-          <span><a class="jt-link" href="https://arxiv.org/abs/2505.24477" target="_blank" rel="noopener noreferrer">LearnLM Team, Google, arXiv, 2025</a></span>
+          <span><a class="jt-link" href={refs.learnlmArena2025.url} target="_blank" rel="noopener noreferrer">{refs.learnlmArena2025.cite}</a></span>
         </li>
         <li>
-          <strong>Guided Learning: one study session.</strong> In a randomized trial with more than 300 University of Tokyo students, those with Guided Learning gained 8.1 percentage points on a statistics lesson, against 5.3 with standard study tools. One lesson, one session.
-          <span><a class="jt-link" href="https://blog.google/products-and-platforms/products/education/guided-learning-uk-japan/" target="_blank" rel="noopener noreferrer">Google blog</a></span>
+          <strong>Guided Learning: one study session.</strong> In a randomized trial with more than 300 University of Tokyo students, those with Guided Learning gained 8.1 percentage points on a statistics lesson, against 5.3 with standard study tools. One lesson, one session, and a blog post instead of a paper.
+          <span><a class="jt-link" href={refs.google2025.url} target="_blank" rel="noopener noreferrer">{refs.google2025.cite}</a></span>
+        </li>
+        <li>
+          <strong>A tutor built for one course.</strong> In a randomized trial in an introductory physics course, students learned more in less time with an AI tutor than in an active-learning class, and felt more engaged. The instructors designed the tutor for the lessons of the course, with the same pedagogy as the class.
+          <span><a class="jt-link" href={refs.kestin2025.url} target="_blank" rel="noopener noreferrer">{refs.kestin2025.cite}</a></span>
         </li>
         <li>
           <strong>The best result had a curriculum and a human in the loop.</strong> In five UK secondary schools (165 students), LearnLM tutored math on the Eedi platform, and expert tutors checked every message it drafted before it went out. Students did at least as well as with human tutors, and were 5.5 points more likely to solve new problems on later topics. The platform chose the topics, the tutors supervised, and the model drafted.
-          <span><a class="jt-link" href="https://arxiv.org/abs/2512.23633" target="_blank" rel="noopener noreferrer">LearnLM Team, Google, arXiv, 2025</a></span>
-        </li>
-        <li>
-          <strong>Socratic guidance helps inside a course.</strong> In a six-week graduate robotics course (66 students), students with a Socratic tutor had higher learning gains in later sessions than students with a tutor that helped them refine prompts, and they kept better habits when they later used an unconstrained LLM. The students found the Socratic tutor less efficient. The course set the topics; the tutor asked the questions.
-          <span><a class="jt-link" href="https://arxiv.org/abs/2607.03303" target="_blank" rel="noopener noreferrer">Brender et al., 2026</a></span>
+          <span><a class="jt-link" href={refs.learnlmUk2025.url} target="_blank" rel="noopener noreferrer">{refs.learnlmUk2025.cite}</a></span>
         </li>
       </ul>
 
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">A post and the research</h2>
-      <div class="mt-5 overflow-x-auto">
+      <div class="mt-8 overflow-x-auto">
         <table class="jt-table jt-compare">
-          <thead><tr><th></th><th>The viral post</th><th>Arena</th><th>Tokyo trial</th><th>UK trial</th></tr></thead>
+          <thead><tr><th></th><th>The viral post</th><th>Arena</th><th>Tokyo trial</th><th>UK trial</th><th>Field experiment</th></tr></thead>
           <tbody>
-            <tr><td>Learners</td><td data-label="The post">One, the author</td><td data-label="Arena">189 educators role-playing learners</td><td data-label="Tokyo trial">More than 300 university students</td><td data-label="UK trial">165 secondary school students</td></tr>
-            <tr><td>Compared with</td><td data-label="The post">Nothing</td><td data-label="Arena">Other models, blind</td><td data-label="Tokyo trial">Standard study tools</td><td data-label="UK trial">Human tutors</td></tr>
-            <tr><td>Measured</td><td data-label="The post">How it felt</td><td data-label="Arena">Expert preference for one conversation</td><td data-label="Tokyo trial">Test gain after one study session</td><td data-label="UK trial">Problems solved on later topics</td></tr>
-            <tr><td>Decides what to learn</td><td data-label="The post">The learner</td><td data-label="Arena">The role-play scenario</td><td data-label="Tokyo trial">The lesson</td><td data-label="UK trial">The Eedi curriculum, with tutors checking every message</td></tr>
-            <tr><td>Claim</td><td data-label="The post">“has solved learning”</td><td data-label="Arena">“a leading model for learning”</td><td data-label="Tokyo trial">“1.5x higher learning gains in just a single study session”</td><td data-label="UK trial">“may play a promising role”</td></tr>
+            <tr><td>Learners</td><td data-label="The post">One, the author</td><td data-label="Arena">189 educators role-playing learners</td><td data-label="Tokyo trial">More than 300 university students</td><td data-label="UK trial">165 secondary school students</td><td data-label="Field experiment">Nearly 1,000 high school students</td></tr>
+            <tr><td>Compared with</td><td data-label="The post">Nothing</td><td data-label="Arena">Other models, blind</td><td data-label="Tokyo trial">Standard study tools</td><td data-label="UK trial">Human tutors</td><td data-label="Field experiment">No AI</td></tr>
+            <tr><td>Measured</td><td data-label="The post">How it felt</td><td data-label="Arena">Expert preference for one conversation</td><td data-label="Tokyo trial">Test gain after one study session</td><td data-label="UK trial">Problems solved on later topics</td><td data-label="Field experiment">Exam scores without AI, after practice with AI</td></tr>
+            <tr><td>Decides what to learn</td><td data-label="The post">The learner</td><td data-label="Arena">The role-play scenario</td><td data-label="Tokyo trial">The lesson</td><td data-label="UK trial">The Eedi curriculum, with tutors checking every message</td><td data-label="Field experiment">The course and its practice problems</td></tr>
+            <tr><td>Claim</td><td data-label="The post">“has solved learning”</td><td data-label="Arena">“a leading model for learning”</td><td data-label="Tokyo trial">“1.5x higher learning gains in just a single study session”</td><td data-label="UK trial">“may play a promising role”</td><td data-label="Field experiment">“can harm learning” without guardrails</td></tr>
           </tbody>
         </table>
       </div>
       <p class="mt-4 max-w-3xl jt-prose">
-        The careful work claims less, and it measures one conversation, one session, or a curriculum that someone else designed. The one study that tests the setup of the post, a learner-led chat with no curriculum, finds that frontier models do worse than random order. Where the results with real students were good, a course or a platform set the topics, and in the best one a human checked every message. That is exactly the part that the markdown file leaves out.
+        The careful work claims less, and it measures one conversation, one session, or a curriculum that someone else designed. Where the results with real students were good, a course or a platform did the first job, and in the best one, a human checked every message. The one study that left the first job to the chat found that frontier models do worse than random order. No study with a good result left all three jobs to a prompt.
       </p>
-
-      <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What my dissertation adds</h2>
-      <ul class="mt-4 jt-evidence">
-        <li>
-          <strong>The novice paradox.</strong> When a novice who delegates every problem gets the same score as an experienced peer who works through it, the score tells you nothing. In my data, novices who delegated to the AI reached about the same scores as structured coders, with a very different process. The students who need the most support now look like everyone else, until they disengage or settle into a false sense of competence. Only process data shows the difference.
-          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
-        </li>
-        <li>
-          <strong>From rubber duck to solution vending machine.</strong> A good tutor asks “What have you tried?”, so that the student explains the problem, and the explaining is where the learning happens. LLMs flip this: the system explains, and the student receives. With a conversational tutor right there, our participants mostly ran edit-and-test loops and used the AI as a debugger.
-          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
-        </li>
-        <li>
-          <strong>Bad habits do not self-correct.</strong> In two datasets, students who started by delegating kept delegating: the share of executive questions stayed the same over a high school course, and novice delegators kept their patterns across two sessions. Handing out a study mode and hoping that students figure it out entrenches the habit.
-          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
-        </li>
-        <li>
-          <strong>Pedagogy debt.</strong> A system that answers questions correctly is trivial to build. A system that answers them productively needs the intent of the learner, their current knowledge and the right level of scaffolding. Commercial providers, optimized for user satisfaction and task completion, push this debt onto teachers and students. A Socratic markdown file does not pay it.
-          <span><a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
-        </li>
-      </ul>
+      <p class="mt-4 max-w-3xl jt-prose">
+        That is the part that the markdown file leaves out. In my dissertation I call it pedagogy debt. A system that answers questions correctly is trivial to build. A system that answers them productively needs the intent of the learner, their current knowledge and the right level of scaffolding. Commercial providers, optimized for user satisfaction and task completion, push this debt onto teachers and students (<a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a>). A Socratic markdown file does not pay it.
+      </p>
 
       <h2 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Why a bigger model does not fix this</h2>
       <p class="mt-4 max-w-3xl jt-prose">
-        An LLM is not made to track answers or to keep a model of the learner, and the next model will not be either. It reads a transcript and writes the next message. It has no record of which objectives the student has met, which errors keep coming back, or how many times in a row the student asked for the code. It does not see the notebook at all. A longer chat makes this worse, because the Socratic instruction is one paragraph at the top of a growing transcript, and the student can switch the mode off with one click anyway. Our own pilots showed the same: a Socratic tutor that had the code and the task in its context still went in circles, and students gave up.
+        An LLM reads a transcript and writes the next message. The next model will do that better. It will still not see the notebook, the objectives of the course, or how many times in a row the student asked for the code, unless something outside the model gives it that information. The studies above found that scale alone does not close the gap: frontier models could not order the topics, got lost in long conversations, gave away more answers over time, and tracked knowledge worse than a small dedicated model. Our own pilots showed the same: a Socratic tutor that had the code and the task in its context still went in circles, and students gave up.
       </p>
       <p class="mt-4 max-w-3xl jt-prose">
-        So in JELAI, the LLM only writes the text. The tracking happens outside the model: the notebook logs every cell run and error, a classifier labels every message, a learner model keeps the state of each skill, and rules written by the teacher decide what kind of answer fits this moment. The LLM gets all of that as context for each answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
+        So in JELAI, the LLM only writes the text, and each job has its own part of the system. The objectives, skills and next steps of the teacher do the first job. The notebook logs, a classifier for each message and a learner model do the second. Teacher rules, nudges and a guardrail do the third. The LLM gets all of that as context for each answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
       </p>
 
       <figure class="mt-12">
@@ -258,7 +327,7 @@ const steps = [
     <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="course-title">
       <h2 id="course-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">The course sets the frame</h2>
       <p class="mt-4 jt-prose">
-        The course comes first. The tasks follow 4C/ID: whole tasks, with support that fades over time. The notebooks give code skeletons, so students do not burn time on syntax, and short explanations for the concepts. The idea is that students then ask about one sub-problem instead of the whole task (we have not tested this yet). For each task, the teacher writes three short files: objectives, skills and next steps. JELAI reads them for every answer. Below is Task 1 (species inventory), the first of our four shark data tasks.
+        The first job is to decide what comes next, so the course comes first. The tasks follow 4C/ID: whole tasks, with support that fades over time. Programs designed with 4C/ID have a large effect on performance (d = 0.79), and the effect is largest in higher education (<a class="jt-link" href={refs.costa2021.url} target="_blank" rel="noopener noreferrer">{refs.costa2021.cite}</a>). The notebooks give code skeletons, so students do not burn time on syntax, and short explanations for the concepts. The idea is that students then ask about one sub-problem instead of the whole task (we have not tested this yet). For each task, the teacher writes three short files: objectives, skills and next steps. JELAI reads them for every answer. Below is Task 1 (species inventory), the first of our four shark data tasks.
       </p>
       <div class="mt-10 grid lg:grid-cols-3 gap-6">
         <div class="jt-col">
@@ -289,7 +358,7 @@ const steps = [
     <section class="jt-scrolly max-w-6xl mx-auto px-6 pt-16" aria-labelledby="story-title">
       <div class="pb-8">
         <h2 id="story-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">One session, step by step</h2>
-        <p class="mt-4 jt-prose">Here is one real session on the demo server. The timeline logs every cell run, chat message and report edit, and the panel underneath shows what the learner model does with them. This is the state that a chat transcript does not keep.</p>
+        <p class="mt-4 jt-prose">Here is one real session on the demo server. The timeline logs every cell run, chat message and report edit, and the panel underneath shows what the learner model does with them. This is the second job: the state that a chat transcript does not keep.</p>
       </div>
 
       <div class="jt-scrolly-grid">
@@ -356,7 +425,7 @@ const steps = [
         <cite><a href="/reports/thesis/">Proposition of the dissertation</a></cite>
       </blockquote>
       <p class="mt-6 jt-prose">
-        Help-seeking research splits questions in two. With an <strong class="jt-c-instrumental">instrumental</strong> question, the student wants to understand: an explanation, a hint. With an <strong class="jt-c-executive">executive</strong> question, the student wants the result. JELAI labels every message as instrumental, executive or other, counts streaks, and fires the first teacher rule that matches.
+        The third job starts with what kind of help the student asks for. Help-seeking research splits questions in two (<a class="jt-link" href={refs.aleven2003.url} target="_blank" rel="noopener noreferrer">{refs.aleven2003.cite}</a>). With an <strong class="jt-c-instrumental">instrumental</strong> question, the student wants to understand: an explanation, a hint. With an <strong class="jt-c-executive">executive</strong> question, the student wants the result. JELAI labels every message as instrumental, executive or other, counts streaks, and fires the first teacher rule that matches.
       </p>
       <p class="mt-4 jt-prose">
         We do not block executive questions. <a class="jt-link" href="/reports/help-seeking/">Our study</a> suggests that for less experienced students, delegating can be a way to keep going. So every repeated request moves the student one step closer to a better question, and when they make the switch, the tutor says so. In the study, that positive reinforcement went together with more students coming back for the second session. Try the rules of the demo below.
@@ -387,7 +456,7 @@ const steps = [
       <div class="mt-16">
         <h3 class="text-2xl font-analog-serif font-bold jt-strong">Proactive support</h3>
         <p class="mt-3 jt-prose">
-          Students who need help often do not ask for it (help avoidance). So JELAI also watches the notebook, the chat and the report, and can send 5 kinds of nudges. It waits at least 120 seconds after an answer, and it stops after 2 nudges without a reply.
+          Students who need help often do not ask for it, and with an AI tutor they do not ask either: in the Khanmigo trial, students sent a message in only 17% of the sessions with a mistake (<a class="jt-link" href={refs.oreopoulos2026.url} target="_blank" rel="noopener noreferrer">{refs.oreopoulos2026.cite}</a>). So JELAI also watches the notebook, the chat and the report, and can send 5 kinds of nudges. Not every silence is a problem, though. In a geometry tutor, students who tried and failed on their own, on steps that were new to them, learned more on those steps than students who asked for help at once (<a class="jt-link" href={refs.roll2014.url} target="_blank" rel="noopener noreferrer">{refs.roll2014.cite}</a>). So the stuck nudge waits for repeated errors, every nudge waits at least 120 seconds after an answer, and the nudges stop after 2 without a reply.
         </p>
         <div class="mt-5 overflow-x-auto">
           <table class="jt-table">
@@ -413,7 +482,7 @@ const steps = [
             JELAI does not refuse help. The student always gets something to work with: the next step, a small example, a better question. Only the full solution stays out.
           </p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            A prompt that says “never give the answer” still gives the answer now and then, so a second check reads every answer to an executive question and every piece of report feedback: no code blocks, and inline code up to 20 characters. If an answer breaks these limits, the tutor rewrites it. We ran the three executive requests of the example session 10 times, and none of the 30 answers had the full solution.
+            Holding back the solution matters: in the field experiment above, the tutor that held back the answer removed most of the harm of the plain chat (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But a prompt that says “never give the answer” still gives the answer now and then. Others found the same: a capable model, pressed by a frustrated student, does not reliably hold back the answer on a prompt alone (<a class="jt-link" href={refs.pisan2026.url} target="_blank" rel="noopener noreferrer">{refs.pisan2026.cite}</a>). So a second check reads every answer to an executive question and every piece of report feedback: no code blocks, and inline code up to 20 characters. If an answer breaks these limits, the tutor rewrites it. We ran the three executive requests of the example session 10 times, and none of the 30 answers had the full solution.
           </p>
         </div>
         <svg id="jt-waffle" role="img" aria-label="30 answers in 10 rounds of three requests. None of them gave the solution."></svg>
@@ -495,7 +564,7 @@ const steps = [
       </div>
       <h2 class="mt-14 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">What does not work yet</h2>
       <p class="mt-4 jt-prose">
-        A free LLM tier is fine for a demo, but not for a class. Every student gets a notebook container, so 8 GB of RAM serves about 5 or 6 students. Report feedback can still leak a line of the solution; a check against the teacher’s answer sheet would fix that. And the support does not fade yet: the learner model estimates the skills, but the rules do not use them.
+        A free LLM tier is fine for a demo, but not for a class. Every student gets a notebook container, so 8 GB of RAM serves about 5 or 6 students. Report feedback can still leak a line of the solution; a check against the teacher’s answer sheet would fix that. And the support does not fade yet: the learner model estimates the skills, but the rules do not use them. This matters, because the same help that supports a novice gets in the way of a learner who already knows the topic. Over 60 experiments, more assistance helped learners with low prior knowledge (d = 0.51) and hurt learners with high prior knowledge (d = −0.43) (<a class="jt-link" href={refs.tetzlaff2025.url} target="_blank" rel="noopener noreferrer">{refs.tetzlaff2025.cite}</a>), and prompts that stay the same for a whole term lose their effect (<a class="jt-link" href={refs.nuckles2009.url} target="_blank" rel="noopener noreferrer">{refs.nuckles2009.cite}</a>).
       </p>
     </section>
 
@@ -504,13 +573,23 @@ const steps = [
       <div class="border-t pt-14" style="border-color: var(--line)">
         <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Where this leaves us</h2>
         <p class="mt-4 jt-prose">
-          A tutor has to know the course, keep track of the student and know when to hold back. The study modes will get a better model every few months, and they will still not know the course, the notebook or the student. In JELAI, the LLM writes the words, and the rest of the system decides what kind of answer fits. In <a class="jt-link" href="/reports/help-seeking/">our study</a>, positive reinforcement went together with more students coming back. Whether this kind of support turns into independent skill is the next question.
+          A tutor has three jobs: decide what comes next, keep track of the student, and decide how to help. A Socratic prompt does part of the third. The study modes will get a better model every few months, and they will still not know the course, the notebook or the student. In JELAI, the LLM writes the words, and the rest of the system does the three jobs. In <a class="jt-link" href="/reports/help-seeking/">our study</a>, positive reinforcement went together with more students coming back. We have not yet tested whether JELAI produces independent skill. The field experiment above shows how to test it: take the tutor away, and measure what the students can do on their own.
         </p>
         <p class="mt-6 jt-prose">
           The code is available on <a class="jt-link" href="https://github.com/mvallet91/JELAI" target="_blank" rel="noopener noreferrer">GitHub</a>. See also the <a class="jt-link" href="/reports/jelai/">report on the first version of JELAI</a> and the <a class="jt-link" href="/publications">list of publications</a>.
         </p>
       </div>
     </section>
+    <!-- SOURCES -->
+    <section class="max-w-6xl mx-auto px-6 pb-16" aria-labelledby="sources-title">
+      <h2 id="sources-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Sources</h2>
+      <ul class="mt-6 jt-refs">
+        {sources.map((r) => (
+          <li><a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a><span>{r.cite}</span></li>
+        ))}
+      </ul>
+    </section>
+
     <!-- PUBLICATIONS -->
     <section class="max-w-6xl mx-auto px-6 pb-24" aria-labelledby="research-title">
       <h2 id="research-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Related publications</h2>
