@@ -206,7 +206,7 @@
 .jt-evidence { display: grid; gap: 1.25rem; max-width: 48rem; }
 .jt-evidence li { border-left: 3px solid var(--jt-executive); padding: 0.2rem 0 0.2rem 1rem; font-size: 1.05rem; line-height: 1.65; color: var(--ink); }
 .jt-evidence strong { display: block; color: var(--ink-strong); font-size: 1.12rem; margin-bottom: 0.25rem; }
-.jt-evidence span { display: block; margin-top: 0.35rem; font-size: 0.85rem; }
+.jt-evidence li > span:not(.jt-note) { display: block; margin-top: 0.35rem; font-size: 0.85rem; }
 .jt-compare td:first-child { white-space: normal; min-width: 8rem; }
 .jt-compare td:nth-child(2) { color: var(--ink-muted); }
 .jt-compare td, .jt-compare th { min-width: 12rem; }
@@ -218,3 +218,26 @@
   .jt-compare td { border: 0; padding: 0.15rem 0; white-space: normal; }
   .jt-compare td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--ink-strong); }
 }
+
+/* Step summaries: narrow screens show them in place of the sticky chart. */
+.jt-snap { margin-top: 1.1rem; padding-top: 0.8rem; border-top: 1px dashed var(--line); }
+.jt-snap-events { display: grid; gap: 0.35rem; }
+.jt-snap-events li { display: grid; grid-template-columns: 0.7rem 4.6rem 1fr; align-items: baseline; gap: 0.4rem; font-size: 0.8rem; }
+.jt-snap-events i { width: 0.6rem; height: 0.6rem; border-radius: 50%; display: inline-block; }
+.jt-snap-events span { font-family: "Courier New", monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+.jt-snap-events code { font-size: 0.78rem; color: var(--ink); overflow-wrap: anywhere; }
+.jt-snap-state { margin-top: 0.7rem; display: grid; gap: 0.2rem; font-size: 0.8rem; color: var(--ink-muted); }
+.jt-snap-state b { color: var(--ink-strong); }
+@media (max-width: 899px) {
+  .jt-graphic { display: none; }
+  .jt-steps { padding-bottom: 0; }
+  .jt-step, .jt-step:first-child { min-height: 0; padding-top: 1.25rem; }
+  .jt-card { opacity: 1; transform: none; box-shadow: none; }
+}
+@media (min-width: 900px) { .jt-snap { display: none; } }
+
+/* Notes: a phrase with the numbers behind it, shown on hover, focus or tap. */
+.jt-note { text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: help; border-radius: 2px; }
+.jt-note:hover, .jt-note[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.jt-note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jt-tip { position: fixed; z-index: 60; max-width: min(20rem, calc(100vw - 1.5rem)); padding: 0.6rem 0.75rem; background: var(--ink-strong); color: var(--jt-card); font-family: "Segoe UI", Inter, sans-serif; font-style: normal; font-size: 0.85rem; line-height: 1.45; box-shadow: 0 8px 24px -8px rgba(0,0,0,0.4); pointer-events: none; }
