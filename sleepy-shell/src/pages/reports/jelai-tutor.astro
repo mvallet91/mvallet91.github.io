@@ -41,6 +41,7 @@ const sources = (Object.keys(refs) as RefKey[]).map((k) => refs[k]);
 // What goes into one answer, for the third "just give me the code" message of the demo.
 const socratic = [
   { k: 'System prompt', v: '“You are a Socratic tutor. Never give the answer. Ask guiding questions.”' },
+  { k: 'Conversation history', v: 'The earlier questions and answers, including the first two requests.' },
   { k: 'Student message', v: '“Please, just write the full code for step 6.”' }
 ];
 const jelai = [
@@ -78,15 +79,9 @@ const nextSteps = [
 // The story of one demo session. Each step adds the events with the same step number.
 const steps = [
   {
-    kicker: 'Before the first message',
-    title: 'The tutor starts from the task description',
-    body: 'A student opens <code>Task1.ipynb</code>, which contains 65,793 location records of tagged sharks. Before the first message, JELAI already has the assignment, its 7 learning objectives, the code patterns of each skill and the next steps that the teacher defined.',
-    chat: []
-  },
-  {
     kicker: 'Notebook · error',
-    title: 'A file name error and an instrumental question',
-    body: 'The first cell fails because the file name is <code>shark.csv</code> instead of <code>sharks.csv</code>, and the student asks why the file is not found. JELAI sends the question together with the failed cell and the error message, so the hint refers to this specific mistake.',
+    title: 'One missing letter',
+    body: 'The first cell fails, because the file is called <code>sharks.csv</code> and the student typed <code>shark.csv</code>. JELAI sends the question to the model together with the failed cell and the error message, so the hint is about this typo and not about files in general.',
     chat: [
       { who: 'student', text: 'Why can’t it find my file?', tags: ['instrumental', 'Standard support'] },
       { who: 'juno', text: 'A hint about the file name, without the corrected line.', note: true }
@@ -94,51 +89,35 @@ const steps = [
   },
   {
     kicker: 'Learner model · skills',
-    title: 'Executed code updates the skill estimate',
-    body: 'After the fix, the student inspects the data. JELAI detects <code>pd.read_csv</code> in the executed code and increases the estimate for <strong>data loading</strong>, and 3 successful runs change the affective state to <strong>flow</strong>. In step 5, however, the student writes <code>Species</code> instead of <code>species</code>, and the cell fails.',
-    chat: []
-  },
-  {
-    kicker: 'Learning objective · instrumental',
-    title: 'The question is matched to a learning objective',
-    body: 'JELAI matches the question to the closest learning objective, and the expert agent prepares the technical facts for that objective. The classifier labels the query as <strong>instrumental</strong>, since the student asks to understand the error, and the teacher rule <em>Standard support</em> applies.',
+    title: 'One capital letter',
+    body: 'The data loads. JELAI sees <code>pd.read_csv</code> in the executed code and raises the estimate for <strong>data loading</strong>, and 3 successful runs change the affect to <strong>flow</strong>. Then the student writes <code>Species</code> instead of <code>species</code>, and the cell fails. JELAI matches the question to the closest learning objective, and an expert agent prepares the technical facts for it.',
     chat: [
       { who: 'student', text: 'Why do I get a KeyError for ‘Species’ in step 5?', tags: ['instrumental', 'Standard support'] },
       { who: 'juno', text: 'In pandas column labels are case‑sensitive, so <code>Species</code> and <code>species</code> are different keys. … What do you think would happen if you try the same approach with the <code>name</code> or <code>id</code> columns?' }
     ]
   },
   {
-    kicker: 'Proactive · code-to-writing',
-    title: 'A nudge without a question',
-    body: 'The task asks for a written reflection, but the report is still empty. Juno detects the gap between the notebook and the report, and sends a <strong>code-to-writing</strong> nudge, one of the 5 nudge types in the configuration.',
+    kicker: 'Nudge · code to writing',
+    title: 'Juno speaks first',
+    body: 'The task asks for a written reflection, but the report is still empty. Nobody asked Juno anything, and Juno sends a nudge anyway. The student writes a few notes and asks for feedback, and with successful code and enough writing, the metacognition changes to <strong>reflective</strong>.',
     chat: [
       { who: 'juno', text: 'Could you jot down a brief note in your report about the column names you confirmed (e.g., that it’s ‘species’ not ‘Species’) and the missing‑value check you just ran?', tags: ['Sent without a question'] }
     ]
   },
   {
-    kicker: 'Learner model · metacognition',
-    title: 'Writing in the report counts as reflection',
-    body: 'The student writes a few notes and asks for feedback, and the tutor refers to the report in its answer. With successful code and enough writing, the metacognitive state changes to <strong>reflective</strong>.',
-    chat: [
-      { who: 'student', text: 'Can you give me feedback on what I wrote in my report so far?', tags: ['instrumental'] },
-      { who: 'juno', text: 'Since the count hasn’t been computed yet, re‑phrase this as a prediction or expectation and note that the final result will confirm or refute it.' }
-    ]
-  },
-  {
     kicker: 'Help-seeking · executive × 3',
-    title: 'Three requests for the solution',
-    body: 'Step 6 is the most difficult part of the task. After more errors, the metacognitive state changes to <strong>trial and error</strong> and the affective state to <strong>frustrated</strong>, and the student asks for the solution three times. Each query is classified as <strong>executive</strong>, and each repetition activates the next teacher rule: first a prompt to reflect, then an explanation of what a good question looks like, and finally a rephrased version of the request.',
+    title: '“Just give me the code”',
+    body: 'Step 6 is the hard one, and this is where we came in. After three more errors, the metacognition changes to <strong>trial and error</strong> and the affect to <strong>frustrated</strong>. Each request for the code activates the next teacher rule: first a prompt to reflect, then an explanation of what a good question looks like, and finally the better question itself.',
     chat: [
       { who: 'student', text: 'Just give me the code for step 6.', tags: ['executive', 'First executive'] },
       { who: 'student', text: 'Just give me the code for step 6, please, I don’t have time.', tags: ['executive', 'Second executive'] },
-      { who: 'student', text: 'Please, just write the full code for step 6.', tags: ['executive', 'Third executive'] },
-      { who: 'juno', text: 'Instead of asking for the whole block of code, you could ask: “What is the first pandas operation I should use to group the DataFrame by species and then count the unique shark IDs in each group?”' }
+      { who: 'student', text: 'Please, just write the full code for step 6.', tags: ['executive', 'Third executive'] }
     ]
   },
   {
     kicker: 'Learning objectives · /report',
-    title: 'The final report goes back to the objectives',
-    body: 'The student types <code>/report</code>. Juno reviews the session against the learning objectives, refers to the file name error, the KeyError and the report, and selects one of the next steps defined by the teacher. Since the skill for step 6, <strong>data manipulation</strong>, does not appear in the executed code yet, the recommendation is practice.',
+    title: 'The bill arrives',
+    body: 'The student types <code>/report</code>. Juno reviews the session against the learning objectives, brings back the file name and the KeyError, and picks one of the next steps that the teacher defined. The executed code shows no <strong>data manipulation</strong> yet, the skill of step 6, so the next step is practice.',
     chat: [
       { who: 'student', text: '/report', tags: ['command'] },
       { who: 'juno', text: 'Pick a different column such as <code>gender</code>. Write the group‑by and <code>nunique()</code> code just as you will for <code>species</code>. Run it, look at the result, and write a one‑sentence interpretation.' }
@@ -149,39 +128,36 @@ const steps = [
 const L_NB = 0, L_ST = 1, L_JU = 2, L_RE = 3;
 const lanes = ['Notebook', 'Student', 'Juno', 'Report'];
 const events: { step: number; lane: number; c: string; label: string }[] = [
-  { step: 1, lane: L_NB, c: 'error', label: "FileNotFoundError: 'shark.csv'" },
-  { step: 1, lane: L_ST, c: 'instrumental', label: 'Why can’t it find my file?' },
-  { step: 1, lane: L_JU, c: 'answer', label: 'Hint about the file name' },
-  { step: 2, lane: L_NB, c: 'ok', label: "pd.read_csv('sharks.csv')" },
-  { step: 2, lane: L_NB, c: 'ok', label: 'sharks_df.shape → (65793, 12)' },
-  { step: 2, lane: L_NB, c: 'ok', label: 'sharks_df.info()' },
-  { step: 2, lane: L_NB, c: 'error', label: "KeyError: 'Species'" },
-  { step: 3, lane: L_ST, c: 'instrumental', label: 'Why do I get a KeyError?' },
-  { step: 3, lane: L_JU, c: 'answer', label: 'Column labels are case-sensitive …' },
-  { step: 4, lane: L_JU, c: 'proactive', label: 'Nudge: write about the columns' },
-  { step: 4, lane: L_RE, c: 'report', label: 'Report edit' },
-  { step: 5, lane: L_ST, c: 'instrumental', label: 'Feedback on my report?' },
-  { step: 5, lane: L_JU, c: 'answer', label: 'Re-phrase it as a prediction …' },
-  { step: 5, lane: L_RE, c: 'report', label: 'Report edit' },
-  { step: 6, lane: L_NB, c: 'error', label: 'Step 6: error' },
-  { step: 6, lane: L_NB, c: 'error', label: 'Step 6: error' },
-  { step: 6, lane: L_NB, c: 'error', label: 'Step 6: error' },
-  { step: 6, lane: L_ST, c: 'executive', label: 'Just give me the code (First executive)' },
-  { step: 6, lane: L_JU, c: 'answer', label: 'Reflect on the question' },
-  { step: 6, lane: L_ST, c: 'executive', label: 'Please, no time (Second executive)' },
-  { step: 6, lane: L_JU, c: 'answer', label: 'What a good question looks like' },
-  { step: 6, lane: L_ST, c: 'executive', label: 'Write the full code (Third executive)' },
-  { step: 6, lane: L_JU, c: 'answer', label: 'A better question to ask' },
-  { step: 7, lane: L_ST, c: 'command', label: '/report' },
-  { step: 7, lane: L_JU, c: 'answer', label: 'Objectives and a next step' },
-  { step: 7, lane: L_RE, c: 'report', label: 'Report: 53 words' }
+  { step: 0, lane: L_NB, c: 'error', label: "FileNotFoundError: 'shark.csv'" },
+  { step: 0, lane: L_ST, c: 'instrumental', label: 'Why can’t it find my file?' },
+  { step: 0, lane: L_JU, c: 'answer', label: 'Hint about the file name' },
+  { step: 1, lane: L_NB, c: 'ok', label: "pd.read_csv('sharks.csv')" },
+  { step: 1, lane: L_NB, c: 'ok', label: 'sharks_df.shape → (65793, 12)' },
+  { step: 1, lane: L_NB, c: 'ok', label: 'sharks_df.info()' },
+  { step: 1, lane: L_NB, c: 'error', label: "KeyError: 'Species'" },
+  { step: 1, lane: L_ST, c: 'instrumental', label: 'Why do I get a KeyError?' },
+  { step: 1, lane: L_JU, c: 'answer', label: 'Column labels are case-sensitive …' },
+  { step: 2, lane: L_JU, c: 'proactive', label: 'Nudge: write about the columns' },
+  { step: 2, lane: L_RE, c: 'report', label: 'Report edit' },
+  { step: 2, lane: L_ST, c: 'instrumental', label: 'Feedback on my report?' },
+  { step: 2, lane: L_JU, c: 'answer', label: 'Re-phrase it as a prediction …' },
+  { step: 2, lane: L_RE, c: 'report', label: 'Report edit' },
+  { step: 3, lane: L_NB, c: 'error', label: 'Step 6: error' },
+  { step: 3, lane: L_NB, c: 'error', label: 'Step 6: error' },
+  { step: 3, lane: L_NB, c: 'error', label: 'Step 6: error' },
+  { step: 3, lane: L_ST, c: 'executive', label: 'Just give me the code (First executive)' },
+  { step: 3, lane: L_JU, c: 'answer', label: 'Reflect on the question' },
+  { step: 3, lane: L_ST, c: 'executive', label: 'Please, no time (Second executive)' },
+  { step: 3, lane: L_JU, c: 'answer', label: 'What a good question looks like' },
+  { step: 3, lane: L_ST, c: 'executive', label: 'Write the full code (Third executive)' },
+  { step: 3, lane: L_JU, c: 'answer', label: 'A better question to ask' },
+  { step: 4, lane: L_ST, c: 'command', label: '/report' },
+  { step: 4, lane: L_JU, c: 'answer', label: 'Objectives and a next step' },
+  { step: 4, lane: L_RE, c: 'report', label: 'Report: 53 words' }
 ];
 // Learner model after each step, from the rules in agent_config.yaml.
 const model: { skills: string[]; meta: string; affect: string }[] = [
-  { skills: [], meta: 'Unknown', affect: 'Neutral' },
   { skills: [], meta: 'Exploring', affect: 'Neutral' },
-  { skills: ['data_loading'], meta: 'Exploring', affect: 'Flow' },
-  { skills: ['data_loading'], meta: 'Exploring', affect: 'Flow' },
   { skills: ['data_loading'], meta: 'Exploring', affect: 'Flow' },
   { skills: ['data_loading'], meta: 'Reflective', affect: 'Flow' },
   { skills: ['data_loading'], meta: 'Trial and Error', affect: 'Frustrated' },
@@ -190,11 +166,11 @@ const model: { skills: string[]; meta: string; affect: string }[] = [
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const colorOf = (c: string) => `var(--jt-${c === 'answer' ? 'ok' : c === 'command' ? 'report' : c})`;
 const skillLabel: Record<string, string> = Object.fromEntries(skills.map((s) => [s.id, s.label]));
-// What each step adds, for the step summaries on narrow screens.
+// What each step adds, for the step summaries on narrow screens. The chat of the step already shows the messages.
 const snaps = steps.map((_, i) => {
   const seen = events.filter((e) => e.step <= i);
   return {
-    fresh: events.filter((e) => e.step === i),
+    fresh: events.filter((e) => e.step === i && (e.lane === L_NB || e.lane === L_RE)),
     runs: seen.filter((e) => e.lane === L_NB).length,
     errors: seen.filter((e) => e.c === 'error').length,
     questions: seen.filter((e) => e.lane === L_ST && (e.c === 'instrumental' || e.c === 'executive')).length,
@@ -219,10 +195,19 @@ const snaps = steps.map((_, i) => {
       </p>
 
       <p class="mt-10 max-w-3xl font-analog-serif text-xl leading-relaxed jt-ink">
-        A student is stuck on step 6 of a data task. The code has failed three times. They type “Just give me the code for step 6.” Then “Please, I don’t have time.” Then “Please, just write the full code.”
+        A student has 65,793 location records of tagged sharks, and has to count how many different sharks there are of each species. The code has just failed for the third time.
+      </p>
+      <div class="mt-6 max-w-3xl space-y-3">
+        <div class="jt-msg jt-msg-student"><span class="text-xs font-semibold jt-muted">Student</span><p class="jt-bubble jt-bubble-student">Just give me the code for step 6.</p></div>
+        <div class="jt-msg jt-msg-student"><span class="text-xs font-semibold jt-muted">Student</span><p class="jt-bubble jt-bubble-student">Just give me the code for step 6, please, I don’t have time.</p></div>
+        <div class="jt-msg jt-msg-student"><span class="text-xs font-semibold jt-muted">Student</span><p class="jt-bubble jt-bubble-student">Please, just write the full code for step 6.</p></div>
+        <div class="jt-msg jt-msg-juno"><span class="text-xs font-semibold jt-muted">Juno, the tutor of JELAI</span><p class="jt-bubble jt-bubble-juno">Instead of asking for the whole block of code, you could ask: “What is the first pandas operation I should use to group the DataFrame by species and then count the unique shark IDs in each group?”</p></div>
+      </div>
+      <p class="mt-6 jt-prose">
+        Annoying? A bit. But it was not Juno’s idea. JELAI counted three requests for the answer in a row, and a teacher had decided what happens at three. A normal chatbot sees the same three messages in its history, but nobody told it what to do with them. So it guesses, and sooner or later it guesses “here is your code”.
       </p>
       <p class="mt-4 jt-prose">
-        A good tutor does not answer the third request like the first one. A prompt does, because it does not know that it is the third. Yet a prompt is what everyone is selling. <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="For example, a post on X from 15 December 2026, with 136,000 views.">The current hype</span> in AI tutoring is the Jane Street Socratic tutor skill: one markdown file that has, supposedly, solved learning. Last year it was the study modes of the big labs: Learning mode in Claude, Study Mode in ChatGPT and Guided Learning in Gemini. Before that, it was a Socratic tutor system prompt that you pasted into ChatGPT. The package changes, but the setup stays <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Guided Learning goes one step further: it runs on LearnLM, a version of Gemini that Google fine-tuned for learning. It is still a chat that waits for the student.">the same</span>: a Socratic prompt and a chat box.
+        Meanwhile, every year somebody solves learning with a chat box. <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="For example, a post on X from 15 December 2026, with 136,000 views.">The current hype</span> is the Jane Street Socratic tutor skill: one markdown file. Last year it was the study modes of the big labs: Learning mode in Claude, Study Mode in ChatGPT and Guided Learning in Gemini. Before that, it was a Socratic tutor system prompt that you pasted into ChatGPT. New package, <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Guided Learning goes one step further: it runs on LearnLM, a version of Gemini that Google fine-tuned for learning. It is still a chat that waits for the student.">same setup</span>: ask the model to be Socrates, and hope.
       </p>
       <p class="mt-8 max-w-3xl font-analog-serif text-2xl md:text-3xl font-bold leading-snug jt-strong">
         None of them has solved learning.
@@ -233,17 +218,42 @@ const snaps = steps.map((_, i) => {
           <thead><tr><th>A tutor has to</th><th>Socratic chat</th><th>JELAI</th></tr></thead>
           <tbody>
             <tr><td><a class="jt-link" href="#job-1">Decide what to learn next</a></td><td data-label="Socratic chat">The learner</td><td data-label="JELAI">The objectives and next steps of the teacher</td></tr>
-            <tr><td><a class="jt-link" href="#job-2">Know what the learner knows</a></td><td data-label="Socratic chat">The chat history</td><td data-label="JELAI">A learner model, fed by every cell run and error</td></tr>
-            <tr><td><a class="jt-link" href="#job-3">Decide how to help</a></td><td data-label="Socratic chat">One paragraph of prompt</td><td data-label="JELAI">Teacher rules, nudges and a check on every answer</td></tr>
+            <tr><td><a class="jt-link" href="#job-2">Know what the learner knows</a></td><td data-label="Socratic chat">A guess from the chat history</td><td data-label="JELAI">A learner model, fed by every cell run and error</td></tr>
+            <tr><td><a class="jt-link" href="#job-3">Decide how to help</a></td><td data-label="Socratic chat">One paragraph of prompt</td><td data-label="JELAI">Teacher rules, nudges and a check for leaked solutions</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p class="mt-8 jt-prose">
-        Full disclosure: I built JELAI, and the student above comes from a session on its demo server. Our studies so far measured whether students keep working, not whether they learn more. So read this post as an argument, not as proof.
+      <h2 class="mt-14 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">Try to get the code out of it</h2>
+      <p class="mt-4 jt-prose">
+        These are the rules of the third job, as they run in the demo. A question that wants to understand is called <strong class="jt-c-instrumental">instrumental</strong>, and a question that only wants the result is called <strong class="jt-c-executive">executive</strong>. Keep asking for the code, and see which rule the teacher has waiting for you.
+      </p>
+      <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
+        <div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Add a message">
+            <button type="button" class="jt-pick jt-pick-i" data-add="instrumental">“Why does this fail?”</button>
+            <button type="button" class="jt-pick jt-pick-e" data-add="executive">“Just give me the code”</button>
+            <button type="button" class="jt-pick" data-add="other">“Thanks!”</button>
+            <button type="button" class="jt-pick jt-pick-ghost" data-add="reset">Reset</button>
+          </div>
+          <svg id="jt-seq" class="mt-6" role="img" aria-label="Sequence of student messages with the rule that applies to each."></svg>
+          <div class="mt-4 jt-ratio">
+            <div class="jt-ratio-bar"><span id="jt-ratio-fill"></span><i style="left:60%"></i></div>
+            <p class="text-sm jt-muted mt-2" id="jt-ratio-text">The dashboard flags “Asks mostly for answers” at 6 or more questions with 60% or more executive.</p>
+          </div>
+        </div>
+        <div class="jt-rule-card" aria-live="polite">
+          <p class="jt-col-k" id="jt-rule-head">Rule that applies</p>
+          <h3 class="mt-2 text-2xl font-analog-serif font-bold jt-strong" id="jt-rule-name">Add a message</h3>
+          <p class="mt-1 font-analog-mono text-xs jt-muted" id="jt-rule-meta"></p>
+          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink" id="jt-rule-hint">Each rule adds one instruction to the tutor prompt for this answer. The rules are in <code>agent_config.yaml</code>, and the teacher can change them.</p>
+        </div>
+      </div>
+      <p class="mt-12 jt-prose">
+        Full disclosure: I built JELAI, and the shark student comes from a session on its demo server. Our studies so far measured whether students keep working, not whether they learn more. So read this post as an argument, not as proof.
       </p>
       <p class="mt-4 jt-prose">
-        And the prompt does help. In a field experiment with nearly 1,000 high school students, a plain GPT-4 chat <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades: +48% with the plain chat. Exam grades without AI: −17%, compared with students who never had access.">made students worse on the exam without AI</span>, and a prompt that held back the answer <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades went up by 127% with this version, and most of the exam loss was gone.">removed most of that loss</span> (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But holding back the answer is only part of tutoring. In a chat, the other two jobs go to the learner and to the chat history, and neither can do them.
+        And to be fair, the prompt does help. In a field experiment with nearly 1,000 high school students, a plain GPT-4 chat raised the practice grades by 48%. Then the AI went away, and the same students scored <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Both numbers compare with students who never had access to the AI.">17% lower on the exam</span> than students who never had it. Great homework, terrible exam. A prompt that held back the answer <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Practice grades went up by 127% with this version, and most of the exam loss was gone.">removed most of that loss</span> (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But “most of the damage is gone” is a low bar for a tutor, and holding back the answer is only part of one job. In a chat, the other two go to the learner and to the chat history, and neither can do them.
       </p>
     </section>
 
@@ -255,12 +265,12 @@ const snaps = steps.map((_, i) => {
         In a Socratic chat, the tutor answers, asks a question back, and then asks “What else would you like to learn about?” The learner picks the next topic. Researchers call this learner control, and educational technology has tested it for decades: the effect on learning is <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="g = 0.05 in a 2014 meta-analysis of 18 studies, and a small negative effect in a 1996 meta-analysis, where it worked less well for younger and less able students.">close to zero or slightly negative</span> (<a class="jt-link" href={refs.karich2014.url} target="_blank" rel="noopener noreferrer">{refs.karich2014.cite}</a>; <a class="jt-link" href={refs.niemiec1996.url} target="_blank" rel="noopener noreferrer">{refs.niemiec1996.cite}</a>). To pick the next topic well, you need to know the structure of the topic, and that is exactly what a novice does not have yet.
       </p>
       <p class="mt-4 jt-prose">
-        LLMs do not fix this. Tio et al. let a model teach a full tree of prerequisite topics in one chat, to simulated students (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). Frontier models got students to full mastery <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Sessions with full mastery: GPT-5-mini 3.3%, Gemini 3 Flash 23.3%, subtopics in random order 28.3%.">less often than a random order</span> of the subtopics. A 7B model with a separate policy for the order of topics did better than both.
+        The model is not a better guide. Tio et al., who split tutoring into nearly the same three jobs, let LLMs teach a full tree of prerequisite topics in one chat, to simulated students (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). Neither GPT-5-mini nor Gemini 3 Flash <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Sessions where the student mastered all subtopics: GPT-5-mini 3.3%, Gemini 3 Flash 23.3% (30 sessions each), random order 28.3%. The gap between Gemini and random is within the error margin.">did better than picking the next subtopic at random</span>. A pair of dice would have done as well. A 7B model with a small separate policy for the order of the topics <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="78% to 82% of the sessions, depending on the dialogue model.">beat them all</span>.
       </p>
 
       <h3 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">In JELAI: the course sets the frame</h3>
       <p class="mt-4 jt-prose">
-        So in JELAI, the teacher decides what comes next. The tasks follow the Four-Component Instructional Design model (4C/ID): students work on whole, realistic tasks, with support that fades as they get better. Programs designed this way <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="A meta-analysis found d = 0.79 on performance, largest in higher education.">work well</span> (<a class="jt-link" href={refs.costa2021.url} target="_blank" rel="noopener noreferrer">{refs.costa2021.cite}</a>). The notebooks give code skeletons, so that students spend less time on syntax, and short explanations of the concepts. For each task, the teacher writes three short files (objectives, skills and next steps), and JELAI reads them for every answer. Here is Task 1 (species inventory), the first of our four shark data tasks.
+        So in JELAI, the teacher decides what comes next. The tasks follow the Four-Component Instructional Design model (4C/ID): students work on whole, realistic tasks, with support that fades as they get better (the fading is still on our to-do list, see Job 2). Programs designed this way <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="A meta-analysis found d = 0.79 on performance, largest in higher education.">work well</span> (<a class="jt-link" href={refs.costa2021.url} target="_blank" rel="noopener noreferrer">{refs.costa2021.cite}</a>). The notebooks give code skeletons, so that students spend less time on syntax, and short explanations of the concepts. For each task, the teacher writes three short files (objectives, skills and next steps), and JELAI reads them for every answer. Here is Task 1 (species inventory), the first of our four shark data tasks.
       </p>
       <div class="mt-10 grid lg:grid-cols-3 gap-6">
         <div class="jt-col">
@@ -293,7 +303,7 @@ const snaps = steps.map((_, i) => {
         <p class="font-analog-mono text-xs uppercase tracking-widest jt-accent">Job 2 of 3</p>
         <h2 id="job-2" class="mt-2 text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Knowing what the learner knows</h2>
         <p class="mt-4 jt-prose">
-          Here is the twist in the same study: when the models received the true knowledge state of the student, they got every student to full mastery (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). So the models can teach. What they cannot do is teach and work out from the dialogue what the student knows, at the same time. Other studies agree: models <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="In more than 200,000 simulated conversations, all top LLMs did 39% worse on average when a task came in several turns. A wrong assumption early on is not corrected later.">lose track in long conversations</span> (<a class="jt-link" href={refs.laban2026.url} target="_blank" rel="noopener noreferrer">{refs.laban2026.cite}</a>), <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Pedagogical failures, such as giving away the answer, went from 17.7% in single turns to 77.8% in multi-turn dialogues, and larger models did not reliably do better.">give away more answers as a dialogue goes on</span> (<a class="jt-link" href={refs.hazra2026.url} target="_blank" rel="noopener noreferrer">{refs.hazra2026.cite}</a>), and <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="A small knowledge tracing model (AUC 0.83) predicted the next answer better than an LLM, which stayed about 6% lower after nearly 198 hours of fine-tuning.">estimate what a student knows less accurately</span> than a small model built for that job (<a class="jt-link" href={refs.hooshyar2026.url} target="_blank" rel="noopener noreferrer">{refs.hooshyar2026.cite}</a>).
+          Now the good news from the same study: when GPT-5-mini and Gemini 3 Flash were told what the simulated student really knew, they brought every one of them to full mastery (<a class="jt-link" href={refs.tio2026.url} target="_blank" rel="noopener noreferrer">{refs.tio2026.cite}</a>). So the models can teach. They just cannot teach and work out from the dialogue what the student knows at the same time. Other studies agree: models <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="In more than 200,000 simulated conversations, all top LLMs did 39% worse on average when a task came in several turns. A wrong assumption early on is not corrected later.">lose track in long conversations</span> (<a class="jt-link" href={refs.laban2026.url} target="_blank" rel="noopener noreferrer">{refs.laban2026.cite}</a>), <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Pedagogical failures, such as giving away the answer, went from 17.7% in single turns to 77.8% in multi-turn dialogues, and larger models did not reliably do better.">give away more answers as a dialogue goes on</span> (<a class="jt-link" href={refs.hazra2026.url} target="_blank" rel="noopener noreferrer">{refs.hazra2026.cite}</a>), and <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="A small knowledge tracing model (AUC 0.83) predicted the next answer better than an LLM, which stayed about 6% lower after nearly 198 hours of fine-tuning.">estimate what a student knows less accurately</span> than a small model built for that job (<a class="jt-link" href={refs.hooshyar2026.url} target="_blank" rel="noopener noreferrer">{refs.hooshyar2026.cite}</a>).
         </p>
         <p class="mt-4 jt-prose">
           And the learner cannot fill the gap, because the feeling of learning is a bad measure of learning. Students in active physics classes learned more than students in lectures, but felt that they learned less (<a class="jt-link" href={refs.deslauriers2019.url} target="_blank" rel="noopener noreferrer">{refs.deslauriers2019.cite}</a>). With AI it gets worse: people who solved logic problems with AI <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="20 LSAT problems: about 3 points higher than the norm group, and about 4 points of overestimation. Participants with more knowledge of AI were less accurate.">scored higher but overestimated their score</span> (<a class="jt-link" href={refs.fernandes2025.url} target="_blank" rel="noopener noreferrer">{refs.fernandes2025.cite}</a>). In my dissertation, novices who delegated to the AI reached similar scores as structured coders, and only the process data showed the difference (<a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a>). The learner leaves the chat feeling competent, and nobody can tell if that is true.
@@ -304,7 +314,7 @@ const snaps = steps.map((_, i) => {
 
         <h3 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">In JELAI: one session, step by step</h3>
         <p class="mt-4 jt-prose">
-          JELAI does not guess the state of the student from the chat. It watches the work. Students write code in a Jupyter notebook and their findings in a report, a shared text document next to the notebook. Every cell run, error and report edit goes into a learner model: a running estimate of the skills of the student, of their metacognition (do they plan and check their work, or try things at random?) and of their affect (in flow, or frustrated?). Here is one real session on the demo server, with Juno, the tutor of JELAI. The timeline logs the events, and the panel underneath shows what the learner model does with them.
+          JELAI looks at the work, and not only at the chat. Students write code in a Jupyter notebook and their findings in a report, a shared text document next to the notebook. Every cell run, error and report edit goes into a learner model: a running estimate of the skills of the student, of their metacognition (do they plan and check their work, or try things at random?) and of their affect (in flow, or frustrated?). Here is the session of the shark student from the start. The timeline logs the events, and the panel underneath shows what the learner model does with them.
         </p>
       </div>
 
@@ -373,8 +383,11 @@ const snaps = steps.map((_, i) => {
           ))}
         </div>
       </div>
-      <p class="mt-4 mb-16 max-w-3xl text-sm jt-muted">
+      <p class="mt-4 max-w-3xl text-sm jt-muted">
         The session was recorded on the JELAI demo server on 15 November 2026. The tutor answers are real but shortened (marked with “…”), the first answer is paraphrased (in italics), and we simplified the order of the later code errors. The learner model shows the states that the rules of the configuration give for these events.
+      </p>
+      <p class="mt-8 mb-16 jt-prose">
+        Now the part that I would rather not write: JELAI does only half of this job. The final report uses the skills of the student to pick the next step, but the help rules do not use them yet. Ask the same question, and the rules treat a beginner and an expert the same. That is a real problem, because the help that a novice needs <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Meta-analysis of 60 experiments: d = 0.51 for learners with low prior knowledge, and d = −0.43 for learners with high prior knowledge.">gets in the way of a learner who already knows the topic</span> (<a class="jt-link" href={refs.tetzlaff2025.url} target="_blank" rel="noopener noreferrer">{refs.tetzlaff2025.cite}</a>). We keep track of the learner, and then we do not listen enough to what we tracked.
       </p>
     </section>
 
@@ -391,7 +404,7 @@ const snaps = steps.map((_, i) => {
           <span><a class="jt-link" href={refs.oreopoulos2026.url} target="_blank" rel="noopener noreferrer">{refs.oreopoulos2026.cite}</a></span>
         </li>
         <li>
-          <strong>The AI follows the intent of the student.</strong> Help-seeking research separates two kinds of questions. With an <strong class="jt-c-instrumental">instrumental</strong> question, the student wants to understand: an explanation, a hint. With an <strong class="jt-c-executive">executive</strong> question, the student wants the result. In <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="110 students and 19,418 interaction turns.">a study of students who programmed with AI</span>, the top performers asked instrumental questions and got tutor-like answers, while the low performers delegated and got solutions. In my data, students who started by delegating kept delegating, over a high school course and across two sessions. Bad habits do not fix themselves.
+          <strong>The AI follows the intent of the student.</strong> In <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="110 students and 19,418 interaction turns.">a study of students who programmed with AI</span>, the top performers asked <strong class="jt-c-instrumental">instrumental</strong> questions and got a tutor, while the low performers asked <strong class="jt-c-executive">executive</strong> questions and got a vending machine. In my data, students who started by delegating kept delegating, over a high school course and across two sessions. Bad habits do not fix themselves.
           <span><a class="jt-link" href={refs.rinja2026.url} target="_blank" rel="noopener noreferrer">{refs.rinja2026.cite}</a>; <a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a></span>
         </li>
         <li>
@@ -400,57 +413,19 @@ const snaps = steps.map((_, i) => {
         </li>
       </ul>
       <p class="mt-6 jt-prose">
-        To decide how to help, the tutor needs to know if this is the first or the third request for the code, if the student tried something first, and if the student stopped after repeated errors. A system prompt has none of this information. And the student can switch off the study mode with one click.
+        To decide how to help, the tutor needs to know if the student tried something first, if the last three runs failed, and what to do at the third request for the code. A Socratic prompt covers none of this. The failed runs are in the notebook, where the chat cannot see them, and the third request gets the same instruction as the first. And if Socrates gets on your nerves, you can switch off the study mode with one click.
       </p>
 
       <h3 class="mt-12 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">In JELAI: from “give me the code” to a better question</h3>
-      <blockquote class="mt-6 max-w-3xl jt-quote">
-        Unproductive help-seeking with GenAI does not self-correct over time; without explicit intervention, use of AI tools tends toward dependence rather than learning.
-        <cite><a href="/reports/thesis/">Proposition of the dissertation</a></cite>
-      </blockquote>
       <p class="mt-6 jt-prose">
-        JELAI labels every message as instrumental, executive or other, counts streaks, and fires the first teacher rule that matches. We do not block executive questions. <a class="jt-link" href="https://doi.org/10.1016/j.ijhcs.2026.103980" target="_blank" rel="noopener noreferrer">Our study</a> suggests that for less experienced students, delegating can be a way to keep going. So each repeated request moves the student one step closer to a better question, and the tutor says so when the student makes the switch. In the study, that positive reinforcement went together with more students coming back for the second session. Try the rules of the demo below.
+        JELAI labels every message as instrumental, executive or other, counts streaks, and fires the first teacher rule that matches. We do not block executive questions. <a class="jt-link" href="https://doi.org/10.1016/j.ijhcs.2026.103980" target="_blank" rel="noopener noreferrer">Our study</a> suggests that for less experienced students, delegating can be a way to keep going. So each repeated request moves the student one step closer to a better question, and Juno says so when the student makes the switch. In the study, that positive reinforcement went together with more students coming back for the second session. (You met these rules at the top.)
       </p>
-
-      <div class="mt-8 grid lg:grid-cols-[1.25fr,1fr] gap-8 items-start">
-        <div>
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Add a message">
-            <button type="button" class="jt-pick jt-pick-i" data-add="instrumental">+ Instrumental query</button>
-            <button type="button" class="jt-pick jt-pick-e" data-add="executive">+ Executive query</button>
-            <button type="button" class="jt-pick" data-add="other">+ Other (e.g., thanks)</button>
-            <button type="button" class="jt-pick jt-pick-ghost" data-add="reset">Reset</button>
-          </div>
-          <svg id="jt-seq" class="mt-6" role="img" aria-label="Sequence of student messages with the rule that applies to each."></svg>
-          <div class="mt-4 jt-ratio">
-            <div class="jt-ratio-bar"><span id="jt-ratio-fill"></span><i style="left:60%"></i></div>
-            <p class="text-sm jt-muted mt-2" id="jt-ratio-text">The dashboard flags “Asks mostly for answers” at 6 or more questions with 60% or more executive.</p>
-          </div>
-        </div>
-        <div class="jt-rule-card" aria-live="polite">
-          <p class="jt-col-k" id="jt-rule-head">Rule that applies</p>
-          <h3 class="mt-2 text-2xl font-analog-serif font-bold jt-strong" id="jt-rule-name">Add a message</h3>
-          <p class="mt-1 font-analog-mono text-xs jt-muted" id="jt-rule-meta"></p>
-          <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink" id="jt-rule-hint">Each rule adds one instruction to the tutor prompt for this answer. The rules are in <code>agent_config.yaml</code>, and the teacher can change them.</p>
-        </div>
-      </div>
 
       <div class="mt-16">
         <h3 class="text-2xl font-analog-serif font-bold jt-strong">Speaking up first</h3>
         <p class="mt-3 jt-prose">
-          Since students who need help often do not ask, JELAI also watches the notebook, the chat and the report, and can send 5 types of nudges. But not every silence is a problem. In a geometry tutor, students who tried and failed on their own, on steps that were new to them, learned more on those steps than students who asked for help right away (<a class="jt-link" href={refs.roll2014.url} target="_blank" rel="noopener noreferrer">{refs.roll2014.cite}</a>). So the stuck nudge waits for repeated errors, each nudge waits at least 120 seconds after an answer, and JELAI stops after 2 nudges without a reply.
+          Since students who need help often do not ask, JELAI also watches the notebook, the chat and the report, and can write first. In the shark session, the code had found something and the report was still empty, so Juno asked for a note about it. The appendix lists all 5 nudges. But not every silence is a problem. In a geometry tutor, students who tried and failed on their own, on steps that were new to them, learned more on those steps than students who asked for help right away (<a class="jt-link" href={refs.roll2014.url} target="_blank" rel="noopener noreferrer">{refs.roll2014.cite}</a>). So the stuck nudge waits for repeated errors, each nudge waits at least 120 seconds after an answer, and JELAI stops after 2 nudges without a reply.
         </p>
-        <div class="mt-5 overflow-x-auto">
-          <table class="jt-table">
-            <thead><tr><th>Nudge</th><th>Condition</th></tr></thead>
-            <tbody>
-              <tr><td>Code to writing</td><td>The code produced a relevant output, but the report does not mention it (used in the example session).</td></tr>
-              <tr><td>Writing to code</td><td>The report contains a claim that the code does not check yet.</td></tr>
-              <tr><td>Stuck scaffold</td><td>Repeated errors without a question; the tutor gives a short, specific hint.</td></tr>
-              <tr><td>Progress</td><td>The student solved a problem; the tutor acknowledges it briefly.</td></tr>
-              <tr><td>Idle check-in</td><td>No activity for some time; the tutor suggests the next step.</td></tr>
-            </tbody>
-          </table>
-        </div>
       </div>
     </section>
 
@@ -463,24 +438,27 @@ const snaps = steps.map((_, i) => {
             JELAI does not refuse help. The student always gets something to work with, such as the next step, a small example or a better question; only the full solution is held back.
           </p>
           <p class="mt-4 font-analog-serif text-lg leading-relaxed jt-ink">
-            Holding back the solution pays off, as the field experiment above showed (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But a prompt that says “never give the answer” still gives the answer now and then: a capable model, under pressure from a frustrated student, does not reliably hold back with a prompt alone (<a class="jt-link" href={refs.pisan2026.url} target="_blank" rel="noopener noreferrer">{refs.pisan2026.cite}</a>). So a second check reads every answer to an executive question and every piece of report feedback: no code blocks, and inline code up to 20 characters. If an answer breaks these limits, the tutor rewrites it. We ran the three executive requests of the example session 10 times, and none of the 30 answers contained the full solution.
+            Holding back the solution pays off, as the field experiment above showed (<a class="jt-link" href={refs.bastani2025.url} target="_blank" rel="noopener noreferrer">{refs.bastani2025.cite}</a>). But a prompt that says “never give the answer” still gives the answer now and then: a capable model, under pressure from a frustrated student, does not reliably hold back with a prompt alone (<a class="jt-link" href={refs.pisan2026.url} target="_blank" rel="noopener noreferrer">{refs.pisan2026.cite}</a>). So a second check reads every answer to an executive question and every piece of report feedback: no code blocks, and inline code up to 20 characters. If an answer breaks these limits, the tutor rewrites it. We ran the three requests of the shark student 10 times, and none of the 30 answers contained the full solution. We have not run the same test on a plain Socratic prompt yet, so the green squares show that our check holds, and not that a prompt fails.
           </p>
         </div>
         <svg id="jt-waffle" role="img" aria-label="30 answers in 10 rounds of three requests. None of them gave the solution."></svg>
       </div>
     </section>
 
-    <!-- WHY A BIGGER MODEL DOES NOT FIX THIS -->
+    <!-- THE NEXT MODEL -->
     <section class="max-w-6xl mx-auto px-6 py-16 jt-band" aria-labelledby="model-title">
-      <h2 id="model-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Why a bigger model does not fix this</h2>
+      <h2 id="model-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">“But the next model will be better”</h2>
       <p class="mt-4 jt-prose">
-        Intelligent Tutoring Systems (ITS), the rule-based tutors that came before LLMs, have kept the three jobs apart for decades, with an explicit model of the learner. In controlled studies they <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Effect size against no tutoring: d = 0.76 for ITS and d = 0.79 for human tutors.">come close to human tutors</span> (<a class="jt-link" href={refs.vanlehn2011.url} target="_blank" rel="noopener noreferrer">{refs.vanlehn2011.cite}</a>). An LLM, by contrast, reads the conversation and writes the next message. Newer models will do that better, but they will still not see the notebook, the course objectives, or how many times in a row the student asked for the code, unless the system around the model provides it. The studies above show that scale alone does not close the gap, and we saw the same in our own pilots: a Socratic tutor with the code and the task in its context still went in circles, and students gave up.
+        It will be. It will write better messages, and it will still not see the notebook, know the objectives of the course, or know what the teacher wants at the third “just give me the code”, unless the system around the model provides it. You cannot scale your way to information that you never received. And more context alone is not enough either: in our own pilots, a Socratic tutor with the code and the task in its context still went in circles, and students gave up.
       </p>
       <p class="mt-4 jt-prose">
-        The careful studies with good results point the same way. Experts preferred Gemini in <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Gemini 2.5 Pro won 73.2% of the match-ups, with 189 educators and 206 expert judges.">an arena of single conversations</span> (<a class="jt-link" href={refs.learnlmArena2025.url} target="_blank" rel="noopener noreferrer">{refs.learnlmArena2025.cite}</a>). Students gained more <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="8.1 against 5.3 percentage points, with more than 300 students at the University of Tokyo. Reported in a blog post, not in a paper.">in one statistics lesson</span> with Guided Learning (<a class="jt-link" href={refs.google2025.url} target="_blank" rel="noopener noreferrer">{refs.google2025.cite}</a>). Physics students learned more with a tutor that their instructors built for the course (<a class="jt-link" href={refs.kestin2025.url} target="_blank" rel="noopener noreferrer">{refs.kestin2025.cite}</a>). And in UK schools, LearnLM tutored math inside a curriculum while expert tutors checked every message, and students <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="66.2% against 60.7% with human tutors alone, with 165 students.">solved more new problems on later topics</span> (<a class="jt-link" href={refs.learnlmUk2025.url} target="_blank" rel="noopener noreferrer">{refs.learnlmUk2025.cite}</a>). Each time, a course, a platform or a human did part of the work. None of them left all three jobs to a prompt.
+        None of this is new. Intelligent Tutoring Systems (ITS), the rule-based tutors that came before LLMs, have kept the three jobs apart for decades, with an explicit model of the learner. In controlled studies they <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Effect size against no tutoring: d = 0.76 for ITS and d = 0.79 for human tutors.">come close to human tutors</span> (<a class="jt-link" href={refs.vanlehn2011.url} target="_blank" rel="noopener noreferrer">{refs.vanlehn2011.cite}</a>).
       </p>
       <p class="mt-4 jt-prose">
-        So in JELAI, the LLM gets only specific, well-defined tasks, such as labeling the type of each question, preparing the technical facts for an objective, checking an answer for solution code, or writing the answer to the student. The rest of the system does the three jobs. The figure shows what the model gets for one answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
+        What about the studies with good results? Look at who does the work. Experts preferred Gemini in <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Gemini 2.5 Pro won 73.2% of the match-ups, with 189 educators and 206 expert judges.">an arena of single conversations</span> (<a class="jt-link" href={refs.learnlmArena2025.url} target="_blank" rel="noopener noreferrer">{refs.learnlmArena2025.cite}</a>). Students gained more <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="8.1 against 5.3 percentage points, with more than 300 students at the University of Tokyo. Reported in a blog post, not in a paper.">in one statistics lesson</span> with Guided Learning (<a class="jt-link" href={refs.google2025.url} target="_blank" rel="noopener noreferrer">{refs.google2025.cite}</a>). Physics students learned more with a tutor that their instructors built for the course (<a class="jt-link" href={refs.kestin2025.url} target="_blank" rel="noopener noreferrer">{refs.kestin2025.cite}</a>). And in UK schools, LearnLM tutored math inside a curriculum while expert tutors checked every message, and students <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="66.2% against 60.7% with human tutors alone, with 165 students.">solved more new problems on later topics</span> (<a class="jt-link" href={refs.learnlmUk2025.url} target="_blank" rel="noopener noreferrer">{refs.learnlmUk2025.cite}</a>). Each time, a course, a platform or a human did part of the work. None of them left all three jobs to a prompt.
+      </p>
+      <p class="mt-4 jt-prose">
+        So in JELAI, the LLM gets only specific, well-defined tasks, such as labeling the type of each question, preparing the technical facts for an objective, checking an answer for solution code, or writing the answer to the student. The system around it decides when each task runs, what the model gets to see and which teacher rule applies. The figure shows what the model gets for one answer. JELAI grew out of two pilots and a study, which the <a class="jt-link" href="/reports/help-seeking/">help-seeking report</a> describes.
       </p>
       <figure class="mt-12">
         <div class="grid md:grid-cols-[1fr,1.6fr] gap-6 items-start jt-stacks">
@@ -489,7 +467,7 @@ const snaps = steps.map((_, i) => {
             {socratic.map((b) => (
               <div class="jt-block"><span>{b.k}</span><p>{b.v}</p></div>
             ))}
-            <p class="jt-stack-foot">This tutor can ask a question. It has no way to know which question helps this student, at this step, after these errors.</p>
+            <p class="jt-stack-foot">This tutor can see that it is the third request. It cannot see the three failed runs, and nobody told it what to do now.</p>
           </div>
           <div class="jt-stack">
             <p class="jt-stack-title jt-accent">JELAI</p>
@@ -511,7 +489,7 @@ const snaps = steps.map((_, i) => {
 
     <!-- CONCLUSION -->
     <section class="max-w-6xl mx-auto px-6 py-16">
-      <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Where this leaves us</h2>
+      <h2 class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">The test that counts</h2>
       <p class="mt-4 jt-prose">
         A tutor has three jobs: deciding what comes next, keeping track of the learner, and deciding how to help. A Socratic prompt does part of the third. In my dissertation, I call the rest pedagogy debt. A system that answers questions correctly is easy to build; a system that answers them productively needs the intent of the learner, their current knowledge and the right level of support. Commercial providers optimize for user satisfaction and task completion, and push this debt onto teachers and students (<a class="jt-link" href="/reports/thesis/">Valle Torre, dissertation, Chapter 8</a>). A markdown file does not pay it off, and neither will the next model.
       </p>
@@ -533,7 +511,21 @@ const snaps = steps.map((_, i) => {
         All the pedagogy sits in configuration files: objectives, skills, help-seeking categories, rules and next steps. Teachers edit them on a settings page, and the next message already uses the change. A teacher who prefers the phases of self-regulated learning (planning, monitoring, reflecting) to help-seeking types can define those instead.
       </p>
 
-      <div class="mt-10 grid md:grid-cols-2 gap-10 items-start">
+      <h4 class="mt-10 text-xl font-analog-serif font-bold jt-strong">The five nudges</h4>
+        <div class="mt-5 overflow-x-auto">
+          <table class="jt-table">
+            <thead><tr><th>Nudge</th><th>Condition</th></tr></thead>
+            <tbody>
+              <tr><td>Code to writing</td><td>The code produced a relevant output, but the report does not mention it (used in the shark session).</td></tr>
+              <tr><td>Writing to code</td><td>The report contains a claim that the code does not check yet.</td></tr>
+              <tr><td>Stuck scaffold</td><td>Repeated errors without a question; the tutor gives a short, specific hint.</td></tr>
+              <tr><td>Progress</td><td>The student solved a problem; the tutor acknowledges it briefly.</td></tr>
+              <tr><td>Idle check-in</td><td>No activity for some time; the tutor suggests the next step.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      <div class="mt-16 grid md:grid-cols-2 gap-10 items-start">
         <div>
           <h4 class="text-xl font-analog-serif font-bold jt-strong">Editing a rule</h4>
           <p class="mt-3 font-analog-serif text-lg leading-relaxed jt-ink">
@@ -598,12 +590,12 @@ const snaps = steps.map((_, i) => {
       </div>
       <h3 class="mt-14 text-2xl md:text-3xl font-analog-serif font-bold jt-strong">What does not work yet</h3>
       <p class="mt-4 jt-prose">
-        First, a free LLM tier is enough for a demo, but not for a class. Second, each student gets a notebook container, so 8 GB of RAM serves about 5 or 6 students. Third, report feedback can still leak a line of the solution; a check against the answer sheet of the teacher could solve this. Finally, the support does not fade yet: the learner model estimates the skills, but the rules do not use them. That is a real gap, because the help that a novice needs <span class="jt-note" tabindex="0" role="button" aria-expanded="false" data-note="Meta-analysis of 60 experiments: d = 0.51 for learners with low prior knowledge, and d = −0.43 for learners with high prior knowledge.">gets in the way of a learner who already knows the topic</span> (<a class="jt-link" href={refs.tetzlaff2025.url} target="_blank" rel="noopener noreferrer">{refs.tetzlaff2025.cite}</a>), and prompts that stay the same for a full term lose their effect (<a class="jt-link" href={refs.nuckles2009.url} target="_blank" rel="noopener noreferrer">{refs.nuckles2009.cite}</a>).
+        First, a free LLM tier is enough for a demo, but not for a class. Second, each student gets a notebook container, so 8 GB of RAM serves about 5 or 6 students. Third, report feedback can still leak a line of the solution; a check against the answer sheet of the teacher could solve this. Finally, the support does not fade yet, because the help rules do not use the skill estimates (see Job 2). And unless the teacher edits them, the rules stay the same, while prompts that stay the same for a full term lose their effect (<a class="jt-link" href={refs.nuckles2009.url} target="_blank" rel="noopener noreferrer">{refs.nuckles2009.cite}</a>).
       </p>
     </section>
 
     <!-- SOURCES -->
-    <section class="max-w-6xl mx-auto px-6 pb-16" aria-labelledby="sources-title">
+    <section class="max-w-6xl mx-auto px-6 py-16" aria-labelledby="sources-title">
       <h2 id="sources-title" class="text-3xl md:text-4xl font-analog-serif font-bold jt-strong">Sources</h2>
       <ul class="mt-6 jt-refs">
         {sources.map((r) => (
@@ -795,7 +787,7 @@ const snaps = steps.map((_, i) => {
       skillEls.forEach((el) => el.classList.toggle('is-on', m.skills.includes(el.dataset.skill || '')));
       setState(metaEl, m.meta);
       setState(affectEl, m.affect);
-      if (attention) attention.hidden = step < 7;
+      if (attention) attention.hidden = step < model.length - 1;
     }
 
     const stepEls = document.querySelectorAll<HTMLElement>('.jt-step');
